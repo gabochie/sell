@@ -6,6 +6,7 @@ A single-operator Sales Engineer command center for humans and agents. This is t
 
 ```
 .
+├── index.html                root redirect for Pages output `/`
 ├── web/                      deployable frontend (served as site root)
 │   ├── index.html            command center shell
 │   ├── offline.html          service-worker fallback

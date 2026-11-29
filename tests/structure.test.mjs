@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const required = [
+  'index.html',
   'web/index.html',
   'web/offline.html',
   'web/manifest.json',
