@@ -264,6 +264,29 @@ button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+.brief{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.brief .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.brief-body{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.brief-body a{color:#60A5FA}
+.help-item{padding:11px 0;border-bottom:1px solid var(--border)}
+.help-item h3{font-size:12.5px;margin:0 0 4px}
+.help-item p{font-size:11.5px;color:var(--muted);margin:0;line-height:1.5}
+.help-item .tag{display:inline-block;font-size:9.5px;color:var(--accent);background:rgba(37,99,235,.12);border-radius:5px;padding:1px 5px;margin-bottom:5px}
+[hidden]{display:none!important}
+.view{min-height:60vh}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}
+.table th{text-align:left;color:var(--muted2);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;padding:8px 10px;border-bottom:1px solid var(--border)}
+.table td{padding:10px;border-bottom:1px solid var(--border)}
+.table tr:last-child td{border-bottom:none}
+.note{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.queue{display:flex;flex-direction:column;gap:8px}
+.queue-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);font-size:12px}
+.queue-row .muted{font-size:10.5px}
+@media (max-width:768px){
+  .queue-row{grid-template-columns:1fr;gap:4px}
+  .table-wrap{margin:0 -4px}
+}
 </style>
 </head>
 <body>
@@ -302,6 +325,7 @@ button{font:inherit;cursor:pointer}
     <input id="search" type="search" placeholder="Search accounts, contacts, demos, agents…" aria-label="Search workspace" />
   </div>
   <div class="top-actions">
+    <button class="btn ghost" id="helpBtn" aria-haspopup="dialog" aria-expanded="false">Help</button>
     <button class="btn ghost" id="installBtn" hidden>Install app</button>
     <button class="icon-btn" id="notifBtn" aria-label="Notifications, 2 unread" aria-haspopup="dialog" aria-expanded="false">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
@@ -314,25 +338,25 @@ button{font:inherit;cursor:pointer}
 <!-- sidebar -->
 <nav class="side" aria-label="Primary">
   <div class="section">Workspace</div>
-  <a href="#" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
-  <a href="#"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
-  <a href="#"><span class="ico" aria-hidden="true">◆</span>Meeting Prep</a>
+  <a href="#dashboard" data-tab="pipeline" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
+  <a href="#view-accounts" data-tab="accounts"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">◆</span>Meeting Prep</a>
   <div class="section">Agents</div>
-  <a href="#"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
-  <a href="#"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
-  <a href="#"><span class="ico" aria-hidden="true">▶</span>Demo Builder</a>
-  <a href="#"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
+  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
+  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">▶</span>Demo Builder</a>
+  <a href="#view-followup" data-tab="followup"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
   <div class="section">Insights</div>
-  <a href="#"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
-  <a href="#"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
 </nav>
 
 <!-- main -->
 <main class="main" id="main">
   <div class="page-head">
     <div>
-      <h1>Pipeline</h1>
-      <p>Win deals with working software · Accra</p>
+      <h1 id="viewTitle">Pipeline</h1>
+      <p id="viewSubtitle">Win deals with working software · Accra</p>
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn ghost sm" id="emptyToggle">Toggle empty state</button>
@@ -350,7 +374,7 @@ button{font:inherit;cursor:pointer}
     </div>
   </section>
 
-  <div id="dashboard">
+  <div id="dashboard" class="view" data-view="pipeline">
     <!-- KPIs -->
     <section class="kpi" aria-label="Key metrics">
       <div class="card">
@@ -438,6 +462,10 @@ button{font:inherit;cursor:pointer}
           <div class="body"><div class="name">Demo Builder</div><div class="st">Vertex POC deployed · healthy</div></div>
           <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel deployment" disabled><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Redeploy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
         </div>
+        <div class="brief" id="briefBox">
+          <div class="row"><strong>Sourced brief</strong><button class="btn ghost sm" id="briefBtn">Generate</button></div>
+          <div class="brief-body" id="briefBody">No brief yet. Add evidence, then generate a sourced draft for human review.</div>
+        </div>
       </section>
     </div>
 
@@ -479,15 +507,87 @@ button{font:inherit;cursor:pointer}
       </section>
     </div>
   </div>
+
+  <div class="view" id="view-accounts" data-view="accounts" hidden>
+    <section class="card">
+      <h2>Accounts <span class="sub">6 records · dedupe on domain</span></h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Account</th><th>Domain</th><th>ICP fit</th><th>Stage</th></tr></thead>
+          <tbody id="accountRows">
+            <tr><td>Acme Logistics</td><td>acme.example</td><td>82</td><td><span class="tag view">researching</span></td></tr>
+            <tr><td>BluePeak Health</td><td>bluepeak.example</td><td>74</td><td>Research</td></tr>
+            <tr><td>Nimbus Retail</td><td>nimbus.example</td><td>88</td><td>Enriched</td></tr>
+            <tr><td>Cobalt Bank</td><td>cobalt.example</td><td>91</td><td>Demo</td></tr>
+            <tr><td>Vertex Energy</td><td>vertex.example</td><td>79</td><td>POC</td></tr>
+            <tr><td>Orbit Foods</td><td>orbit.example</td><td>68</td><td>Proposal</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Duplicate domains are merged on create. Opt-out suppression is checked before any contact is stored.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-demos" data-view="demos" hidden>
+    <section class="card">
+      <h2>Demo &amp; POC studio <span class="sub">result-first, not feature tours</span></h2>
+      <div class="grid3">
+        <button class="demo" data-demo="Cobalt Bank" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Cobalt Bank · v2</div>
+          <div class="url" data-demo-url="/d/cobalt-v2">/d/cobalt-v2</div>
+          <div class="bar"><div style="width:78%"></div></div>
+          <div class="meta">4 views · 12m40s avg · 3 clicks</div>
+        </button>
+        <button class="demo" data-demo="Vertex Energy" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Vertex Energy · POC</div>
+          <div class="url" data-demo-url="/p/vertex">/p/vertex</div>
+          <div class="bar"><div style="width:54%"></div></div>
+          <div class="meta">2 views · 6m10s</div>
+        </button>
+        <button class="demo" data-demo="Nimbus Retail" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Nimbus Retail · v1</div>
+          <div class="url" data-demo-url="/d/nimbus-v1">/d/nimbus-v1</div>
+          <div class="bar"><div style="width:31%"></div></div>
+          <div class="meta">Ready to deploy · approval required</div>
+        </button>
+      </div>
+      <div class="note">POCs stay blocked until 3–5 written success criteria, a decision maker, and a decision date exist.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-followup" data-view="followup" hidden>
+    <section class="card">
+      <h2>Outreach queue <span class="sub">draft → approved → sent</span></h2>
+      <div class="queue">
+        <div class="queue-row"><span class="tag view">draft</span><span>Cobalt Bank — reply to CTO</span><span class="muted">risk: claims need source</span></div>
+        <div class="queue-row"><span class="tag hot">approved</span><span>Nimbus Retail — demo recap</span><span class="muted">human approved</span></div>
+        <div class="queue-row"><span class="tag live">sent</span><span>Orbit Foods — proposal follow-up</span><span class="muted">2d ago</span></div>
+      </div>
+      <div class="note">No autonomous sends. A human approves every draft; suppressed contacts are blocked on every path.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-metrics" data-view="metrics" hidden>
+    <section class="card">
+      <h2>Outcome metrics <span class="sub">value / denominator</span></h2>
+      <div class="kpi">
+        <div class="card"><h3>Technical win rate</h3><div class="v">64%</div><div class="d">7 of 11 qualified deals</div></div>
+        <div class="card"><h3>POC success</h3><div class="v">58%</div><div class="d">7 of 12 POCs, including abandoned</div></div>
+        <div class="card"><h3>Demo conversion</h3><div class="v">41%</div><div class="d">14 of 34 demos advanced in 14d</div></div>
+        <div class="card"><h3>Agent approval rate</h3><div class="v">83%</div><div class="d">10 of 12 drafts approved by humans</div></div>
+      </div>
+      <div class="note">Activity counts are not outcomes. Every percentage shows its denominator so a small sample cannot look like proof.</div>
+    </section>
+  </div>
 </main>
 
 <!-- mobile tab bar -->
 <nav class="tabbar" aria-label="Primary mobile">
-  <a href="#" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
-  <a href="#"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
-  <a href="#"><span class="ico" aria-hidden="true">▶</span>Demos</a>
-  <a href="#"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
-  <a href="#"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
+  <a href="#dashboard" data-tab="pipeline" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
+  <a href="#view-accounts" data-tab="accounts"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">▶</span>Demos</a>
+  <a href="#view-followup" data-tab="followup"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
 </nav>
 
 <!-- scrim -->
@@ -512,6 +612,15 @@ button{font:inherit;cursor:pointer}
     <div class="log"><div class="t">10:40</div><div class="a">Enrichment · Nimbus Retail</div><div class="d">Matched CFO, CTO, VP Ops. Verified emails. $0.02 · 9s</div></div>
     <div class="log"><div class="t">10:31</div><div class="a">Demo Builder · Vertex Energy</div><div class="d">Injected branding, deployed preview, smoke test passed. $0.18 · 42s</div></div>
     <div class="log"><div class="t">10:12</div><div class="a">Follow-up Agent · Cobalt Bank</div><div class="d">Drafted reply from call notes. Awaiting human approval. $0.01 · 6s</div></div>
+  </div>
+</aside>
+
+<!-- help and documentation panel -->
+<aside class="panel" id="helpPanel" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+  <header><h2 id="helpTitle">Help &amp; documentation</h2><button class="mini" data-close aria-label="Close help">✕</button></header>
+  <div class="body">
+    <input id="helpSearch" type="search" placeholder="Search guides, metrics, agents…" aria-label="Search help articles" style="width:100%;margin-bottom:12px" />
+    <div id="helpList"></div>
   </div>
 </aside>
 
@@ -541,13 +650,131 @@ button{font:inherit;cursor:pointer}
 
 <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
-<script>window.ZOF_CC_CONFIG = { appHost: 'sell.gabochie.com' };</script><script>(function () {
+<script>window.ZOF_CC_CONFIG = { appHost: 'sell.gabochie.com' };</script><script>window.ZOF_HELP_ARTICLES = [
+  {
+    "id": "welcome",
+    "title": "Start here: what this tool is",
+    "tags": "overview mvp command center",
+    "body": "A single-operator surface for one Sales Engineer. It tracks pipeline, demos, evidence, and agent runs. Sample data is visible with ?demo=1; the served version otherwise requires the reviewer password zof-demo."
+  },
+  {
+    "id": "metrics",
+    "title": "Why metrics show denominators",
+    "tags": "metrics technical win rate poc conversion",
+    "body": "A percentage without its denominator is not trustworthy. Every outcome metric here stores value and denominator so you can see how many deals or runs it covers. Activity counts are not treated as outcomes."
+  },
+  {
+    "id": "evidence",
+    "title": "Evidence and sourced claims",
+    "tags": "evidence source url claim artifact",
+    "body": "Every customer-facing claim must link to one URL and an optional artifact. The brief generator only uses evidence rows you added; it will not invent a source. Unsourced claims are rejected."
+  },
+  {
+    "id": "agents",
+    "title": "How agents work here",
+    "tags": "agent research task dry run idempotency",
+    "body": "Agents are operators with their own identity in the audit log. Research tasks are dry-run by default and use idempotency keys so a retry cannot create duplicates. Agents cannot send messages or change guardrails."
+  },
+  {
+    "id": "approval",
+    "title": "Human approval and kill switch",
+    "tags": "approval human in the loop cancel kill switch",
+    "body": "A generated brief goes to review, never straight to a prospect. Only a human session can approve it. Any running agent can be cancelled; suppression and approval rules cannot be changed by an agent."
+  },
+  {
+    "id": "suppression",
+    "title": "Opt-out suppression",
+    "tags": "suppression opt out privacy gdpr",
+    "body": "A suppression record is permanent. It is checked before any contact is created, enriched, exported, or queued for outreach. An objection is recorded, not deleted, so future imports cannot reintroduce the person."
+  },
+  {
+    "id": "demo-links",
+    "title": "Demo and POC links",
+    "tags": "demo poc link preview",
+    "body": "Links are built from the current host. In production the app moves to app.sell.gabochie.com while marketing stays at sell.gabochie.com, with no code change needed."
+  },
+  {
+    "id": "offline",
+    "title": "Offline mode and install",
+    "tags": "offline pwa install service worker",
+    "body": "The shell caches locally and shows an offline fallback. Agent runs are queued conceptually while offline; no generation happens until a connection and approval path are available."
+  },
+  {
+    "id": "api",
+    "title": "API and automation",
+    "tags": "api mcp developer automation",
+    "body": "The scoped API runs on port 8787 with npm run api. It exposes health, sessions, accounts, evidence, briefs, agent tasks, suppressions, audit, metrics, and help. Every UI action is intended to have API parity."
+  }
+]
+;</script>
+<script>(function () {
   'use strict';
 
   var $ = function (s, c) { return (c || document).querySelector(s); };
-  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var $ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var APP_HOST = (window.ZOF_CC_CONFIG && window.ZOF_CC_CONFIG.appHost) || location.host;
+  var API_BASE = (window.ZOF_CC_CONFIG && window.ZOF_CC_CONFIG.apiBase) || '';
+  var apiToken = null;
+  var helpArticles = [];
   function demoUrl(path) { return APP_HOST + path; }
+
+  async function apiFetch(path, options) {
+    if (!API_BASE) throw new Error('no-api');
+    if (!apiToken) {
+      var login = await fetch(API_BASE + '/sessions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: 'zof-demo' })
+      });
+      var session = await login.json();
+      apiToken = session.token;
+      if (!apiToken) throw new Error('login-failed');
+    }
+    var headers = Object.assign({ 'content-type': 'application/json' }, (options && options.headers) || {});
+    headers.authorization = 'Bearer ' + apiToken;
+    var response = await fetch(API_BASE + path, Object.assign({}, options, { headers: headers }));
+    if (!response.ok) throw new Error('api-error-' + response.status);
+    return response.json();
+  }
+
+  var viewMeta = {
+    pipeline: ['Pipeline', 'Win deals with working software · Accra'],
+    accounts: ['Accounts', 'Sourced records with dedupe and suppression'],
+    demos: ['Demo & POC studio', 'Result-first previews with approval gates'],
+    followup: ['Follow-up', 'Draft → approved → sent, never autonomous'],
+    metrics: ['Metrics', 'Outcomes with visible denominators']
+  };
+  function setView(name, updateHash) {
+    if (!viewMeta[name]) name = 'pipeline';
+    $('.view').forEach(function (view) {
+      view.hidden = view.getAttribute('data-view') !== name;
+    });
+    $('[data-tab]').forEach(function (link) {
+      if (link.getAttribute('data-tab') === name) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    var title = $('#viewTitle');
+    var subtitle = $('#viewSubtitle');
+    if (title) title.textContent = viewMeta[name][0];
+    if (subtitle) subtitle.textContent = viewMeta[name][1];
+    var empty = $('#emptyState');
+    var dashboard = $('#dashboard');
+    if (name !== 'pipeline' && empty) empty.hidden = true;
+    if (name !== 'pipeline' && dashboard) dashboard.hidden = false;
+    if (updateHash && history.replaceState) {
+      history.replaceState(null, '', name === 'pipeline' ? '#dashboard' : '#view-' + name);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  $('[data-tab]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      setView(this.getAttribute('data-tab'), true);
+    });
+  });
+  var initialHash = String(location.hash || '').replace('#', '');
+  if (initialHash.indexOf('view-') === 0) setView(initialHash.slice(5), false);
+  else if (initialHash === 'dashboard') setView('pipeline', false);
 
   /* ---------- toasts ---------- */
   var toasts = $('#toasts');
@@ -636,7 +863,7 @@ button{font:inherit;cursor:pointer}
   var scrim = $('#scrim');
   var openPanel = null;
   function closePanels() {
-    $$('.panel').forEach(function (p) {
+    $('.panel').forEach(function (p) {
       p.classList.remove('show');
       p.setAttribute('aria-hidden', 'true');
     });
@@ -662,7 +889,56 @@ button{font:inherit;cursor:pointer}
   });
   $('#auditBtn').addEventListener('click', function () { openPanelEl($('#auditPanel')); });
   scrim.addEventListener('click', closePanels);
-  $$('[data-close]').forEach(function (b) { b.addEventListener('click', closePanels); });
+  $('[data-close]').forEach(function (b) { b.addEventListener('click', closePanels); });
+
+  function renderHelp(query) {
+    var list = $('#helpList');
+    if (!list) return;
+    list.textContent = '';
+    var q = String(query || '').toLowerCase().trim();
+    var shown = helpArticles.filter(function (article) {
+      return !q || (article.title + ' ' + article.tags + ' ' + article.body).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!shown.length) {
+      var empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.textContent = 'No article matches that search.';
+      list.appendChild(empty);
+      return;
+    }
+    shown.forEach(function (article) {
+      var item = document.createElement('section');
+      item.className = 'help-item';
+      var tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = article.tags.split(' ')[0];
+      var title = document.createElement('h3');
+      title.textContent = article.title;
+      var body = document.createElement('p');
+      body.textContent = article.body;
+      item.appendChild(tag);
+      item.appendChild(title);
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+  }
+  function loadHelp() {
+    if (window.ZOF_HELP_ARTICLES && window.ZOF_HELP_ARTICLES.length) {
+      helpArticles = window.ZOF_HELP_ARTICLES;
+      renderHelp('');
+      return;
+    }
+    fetch('./help.json')
+      .then(function (r) { return r.json(); })
+      .then(function (items) { helpArticles = items; renderHelp(''); })
+      .catch(function () { renderHelp(''); });
+  }
+  loadHelp();
+  $('#helpBtn').addEventListener('click', function () {
+    if (openPanel === $('#helpPanel')) closePanels();
+    else openPanelEl($('#helpPanel'), this);
+  });
+  $('#helpSearch').addEventListener('input', function () { renderHelp(this.value); });
 
   /* ---------- demo modal ---------- */
   var demoModal = $('#demoModal');
@@ -681,13 +957,13 @@ button{font:inherit;cursor:pointer}
     demoModal.classList.remove('show');
     if (lastFocus) lastFocus.focus();
   }
-  $$('.deal[data-deal]').forEach(function (b) {
+  $('.deal[data-deal]').forEach(function (b) {
     b.addEventListener('click', function () { openDemo(b.getAttribute('data-deal')); });
   });
-  $$('.demo[data-demo]').forEach(function (b) {
+  $('.demo[data-demo]').forEach(function (b) {
     b.addEventListener('click', function () { openDemo(b.getAttribute('data-demo')); });
   });
-  $$('#demoModal [data-close]').forEach(function (b) { b.addEventListener('click', closeDemo); });
+  $('#demoModal [data-close]').forEach(function (b) { b.addEventListener('click', closeDemo); });
   demoModal.addEventListener('click', function (e) { if (e.target === demoModal) closeDemo(); });
   $('#copyLink').addEventListener('click', function () {
     var url = 'https://' + $('#demoUrl').textContent;
@@ -705,10 +981,14 @@ button{font:inherit;cursor:pointer}
       e.preventDefault();
       $('#search').focus();
     }
+    if (e.key === '?' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      openPanelEl($('#helpPanel'), $('#helpBtn'));
+    }
   });
 
   /* ---------- agent controls ---------- */
-  $$('.agent').forEach(function (agent) {
+  $('.agent').forEach(function (agent) {
     var dot = agent.querySelector('.dot');
     var st = agent.querySelector('.st');
     var cancel = agent.querySelector('[data-act="cancel"]');
@@ -758,6 +1038,127 @@ button{font:inherit;cursor:pointer}
     body.insertBefore(log, body.firstChild);
   }
 
+  function localSourcedBrief() {
+    var claims = [
+      {
+        claim: 'Acme Logistics operates a regional freight network.',
+        source_url: 'https://example.com/acme/overview',
+        artifact_ref: 'sample-acme-overview'
+      },
+      {
+        claim: 'Acme Logistics is evaluating route optimisation tooling.',
+        source_url: 'https://example.com/acme/stack',
+        artifact_ref: 'sample-acme-stack'
+      },
+      {
+        claim: 'Acme Logistics named a CFO sponsor for the pilot.',
+        source_url: 'https://example.com/acme/sponsor',
+        artifact_ref: 'sample-acme-sponsor'
+      }
+    ];
+    return {
+      brief: {
+        summary: 'Sourced brief for Acme Logistics: ' + claims.length + ' sample claims. Human approval required before use.',
+        claims: claims,
+        provider: 'local-fixture',
+        prompt_version: 'sourced-research-brief-v1',
+        cost: 0
+      },
+      task: { status: 'awaiting_approval' }
+    };
+  }
+
+  function renderBrief(data, mode) {
+    var body = $('#briefBody');
+    if (!body) return;
+    body.textContent = '';
+    var brief = data && data.brief ? data.brief : localSourcedBrief().brief;
+    var claims = typeof brief.claims === 'string' ? JSON.parse(brief.claims) : brief.claims;
+    var head = document.createElement('div');
+    head.className = 'ok';
+    head.textContent = mode + ' · status: ' + ((data && data.task && data.task.status) || 'draft') + ' · ' + (brief.provider || 'fixture');
+    body.appendChild(head);
+    var summary = document.createElement('div');
+    summary.textContent = brief.summary;
+    summary.style.marginTop = '6px';
+    body.appendChild(summary);
+    claims.forEach(function (claim) {
+      var row = document.createElement('div');
+      row.className = 'help-item';
+      var text = document.createElement('div');
+      text.textContent = claim.claim;
+      var link = document.createElement('a');
+      link.href = claim.source_url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'source ↗';
+      link.style.fontSize = '10.5px';
+      row.appendChild(text);
+      row.appendChild(link);
+      body.appendChild(row);
+    });
+    var note = document.createElement('div');
+    note.className = 'muted';
+    note.style.marginTop = '8px';
+    note.textContent = 'Draft only — no send path. A human must approve this before use.';
+    body.appendChild(note);
+  }
+
+  async function generateApiBrief() {
+    var account = await apiFetch('/accounts', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'Acme Logistics', domain: 'acme.example', icp_fit: 82 })
+    });
+    var local = localSourcedBrief().brief.claims;
+    for (var i = 0; i < local.length; i++) {
+      await apiFetch('/evidence', {
+        method: 'POST',
+        body: JSON.stringify({
+          account_id: account.item.id,
+          claim: local[i].claim,
+          source_url: local[i].source_url,
+          artifact_ref: local[i].artifact_ref
+        })
+      });
+    }
+    var task = await apiFetch('/agent-tasks', {
+      method: 'POST',
+      body: JSON.stringify({
+        idempotency_key: 'demo-acme-research-' + Date.now(),
+        kind: 'account_research',
+        account_id: account.item.id,
+        dry_run: true
+      })
+    });
+    var id = task.item.id;
+    await apiFetch('/agent-tasks/' + id + '/claim', {
+      method: 'POST',
+      body: JSON.stringify({ agent_id: 'research-agent' })
+    });
+    return apiFetch('/agent-tasks/' + id + '/complete', {
+      method: 'POST',
+      body: JSON.stringify({ agent_id: 'research-agent', requires_approval: true })
+    });
+  }
+
+  var briefBtn = $('#briefBtn');
+  if (briefBtn) {
+    briefBtn.addEventListener('click', async function () {
+      var button = this;
+      button.disabled = true;
+      button.textContent = 'Working…';
+      try {
+        renderBrief(await generateApiBrief(), 'API · sourced fixture');
+        toast('Sourced brief drafted. Human approval required.', 'ok');
+      } catch {
+        renderBrief(localSourcedBrief(), 'Local demo · no model call');
+        toast('API unavailable — showing local sourced demo.', 'ok');
+      }
+      button.disabled = false;
+      button.textContent = 'Generate';
+    });
+  }
+
   /* ---------- onboarding empty state ---------- */
   var dashboard = $('#dashboard');
   var emptyState = $('#emptyState');
@@ -778,7 +1179,7 @@ button{font:inherit;cursor:pointer}
   /* ---------- search filter ---------- */
   $('#search').addEventListener('input', function () {
     var q = this.value.toLowerCase().trim();
-    $$('.deal').forEach(function (d) {
+    $('.deal').forEach(function (d) {
       var hit = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
       d.style.display = hit ? '' : 'none';
     });
@@ -790,7 +1191,7 @@ button{font:inherit;cursor:pointer}
   });
 
   /* ---------- host-aware demo links ---------- */
-  $$('[data-demo-url]').forEach(function (el) {
+  $('[data-demo-url]').forEach(function (el) {
     el.textContent = demoUrl(el.getAttribute('data-demo-url'));
   });
 })();

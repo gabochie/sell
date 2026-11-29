@@ -16,6 +16,35 @@ const MIME = {
 
 export function createServer(root = DEFAULT_ROOT) {
   return createHttpServer(async (req, res) => {
+    const incoming = new URL(req.url, 'http://localhost');
+    if (incoming.pathname.startsWith('/api/')) {
+      const headers = {};
+      for (const key of ['authorization', 'content-type']) {
+        if (req.headers[key]) headers[key] = req.headers[key];
+      }
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      try {
+        const upstream = await fetch(
+          'http://127.0.0.1:' + (process.env.API_PORT || 8787) + req.url,
+          {
+            method: req.method,
+            headers,
+            body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks)
+          }
+        );
+        const body = Buffer.from(await upstream.arrayBuffer());
+        res.writeHead(upstream.status, {
+          'content-type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
+          'cache-control': 'no-store'
+        });
+        res.end(body);
+      } catch {
+        res.writeHead(502, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'api_unavailable' }));
+      }
+      return;
+    }
     try {
       const url = new URL(req.url, 'http://localhost');
       let relative = decodeURIComponent(url.pathname);

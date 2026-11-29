@@ -27,6 +27,17 @@ const config = {
   }
 };
 
+let helpArticles = [];
+try {
+  helpArticles = JSON.parse(await readFile(resolve(process.cwd(), 'web/help.json'), 'utf8'));
+} catch {
+  helpArticles = [];
+}
+
+config.llmProvider = process.env.ZOF_LLM_PROVIDER || 'fixture';
+config.llmApiKey = process.env.ZOF_LLM_API_KEY || '';
+config.helpArticles = helpArticles;
+
 const store = await new JsonStore(resolve(process.cwd(), config.dataFile)).init();
 
 const server = createApiServer({

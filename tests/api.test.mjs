@@ -15,6 +15,9 @@ async function setup(t, overrides = {}) {
     demoPassword: 'zof-demo',
     tenantId: 'tenant-a',
     rateLimit: { max: 5, windowMs: 900000 },
+    llmProvider: 'fixture',
+    llmApiKey: '',
+    helpArticles: [{ id: 'test', title: 'Test guide', tags: 'test', body: 'Help body' }],
     ...overrides
   };
   const server = createApiServer({ store, config });
@@ -127,7 +130,7 @@ test('agent tasks are idempotent and require human approval', async (t) => {
   const session = await api.login();
   const payload = JSON.stringify({
     idempotency_key: 'research-acme-001',
-    kind: 'account_research',
+    kind: 'follow_up_draft',
     dry_run: true
   });
   const create = () =>
@@ -200,3 +203,85 @@ test('metrics expose denominators and login is rate limited', async (t) => {
   assert.equal(taskMetric.value, 0);
   assert.equal(taskMetric.denominator, 1);
 });
+
+test('help endpoint exposes documentation articles', async (t) => {
+  const api = await setup(t);
+  const result = await api.request('/api/help');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.items[0].title, 'Test guide');
+});
+
+test('research brief is sourced, drafted, and human-approved', async (t) => {
+  const api = await setup(t);
+  const session = await api.login();
+
+  const invalid = await api.request('/api/evidence', {
+    method: 'POST',
+    headers: api.auth(session.token),
+    body: JSON.stringify({ claim: 'No source', source_url: 'not-a-url' })
+  });
+  assert.equal(invalid.status, 400);
+
+  const account = await api.request('/api/accounts', {
+    method: 'POST',
+    headers: api.auth(session.token),
+    body: JSON.stringify({ name: 'Acme Logistics', domain: 'acme.example' })
+  });
+
+  const evidence = await api.request('/api/evidence', {
+    method: 'POST',
+    headers: api.auth(session.token),
+    body: JSON.stringify({
+      account_id: account.body.item.id,
+      claim: 'Acme runs a regional fleet.',
+      source_url: 'https://example.com/acme/overview',
+      artifact_ref: 'sample-overview'
+    })
+  });
+  assert.equal(evidence.status, 201);
+
+  const task = await api.request('/api/agent-tasks', {
+    method: 'POST',
+    headers: api.auth(session.token),
+    body: JSON.stringify({
+      idempotency_key: 'brief-test-001',
+      kind: 'account_research',
+      account_id: account.body.item.id,
+      dry_run: true
+    })
+  });
+  const id = task.body.item.id;
+
+  await api.request('/api/agent-tasks/' + id + '/claim', {
+    method: 'POST',
+    headers: api.auth(session.token),
+    body: JSON.stringify({ agent_id: 'research-agent' })
+  });
+
+  const complete = await api.request('/api/agent-tasks/' + id + '/complete', {
+    method: 'POST',
+    headers: api.auth(session.token),
+    body: JSON.stringify({ agent_id: 'research-agent', requires_approval: true })
+  });
+  assert.equal(complete.body.item.status, 'awaiting_approval');
+  assert.equal(complete.body.brief.status, 'draft');
+  assert.equal(complete.body.brief.provider, 'fixture');
+  const claims = JSON.parse(complete.body.brief.claims);
+  assert.equal(claims[0].source_url, 'https://example.com/acme/overview');
+
+  const approve = await api.request('/api/agent-tasks/' + id + '/approve', {
+    method: 'POST',
+    headers: api.auth(session.token),
+    body: '{}'
+  });
+  assert.equal(approve.body.item.status, 'completed');
+  assert.equal(approve.body.brief.status, 'approved');
+
+  const briefs = await api.request('/api/briefs', { headers: api.auth(session.token) });
+  assert.equal(briefs.body.items[0].status, 'approved');
+
+  const audit = await api.request('/api/audit', { headers: api.auth(session.token) });
+  const approvalEntry = audit.body.items.find((row) => row.action === 'agent_task.approve');
+  assert.equal(approvalEntry.actor_type, 'human');
+});
+

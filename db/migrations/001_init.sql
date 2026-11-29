@@ -38,6 +38,20 @@ CREATE TABLE evidence (
 );
 CREATE INDEX evidence_tenant_claim_idx ON evidence (tenant_id, claim);
 
+CREATE TABLE briefs (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NULL,
+  account_id TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  claims TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  prompt_version TEXT NOT NULL,
+  cost NUMERIC NOT NULL DEFAULT 0,
+  status TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX briefs_tenant_account_idx ON briefs (tenant_id, account_id);
+
 CREATE TABLE tasks (
   id TEXT PRIMARY KEY,
   tenant_id TEXT NULL,

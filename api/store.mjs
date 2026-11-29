@@ -7,6 +7,7 @@ const TABLES = [
   'contacts',
   'deals',
   'evidence',
+  'briefs',
   'tasks',
   'agent_runs',
   'suppressions',

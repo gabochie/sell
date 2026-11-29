@@ -48,6 +48,7 @@
     <input id="search" type="search" placeholder="Search accounts, contacts, demos, agents…" aria-label="Search workspace" />
   </div>
   <div class="top-actions">
+    <button class="btn ghost" id="helpBtn" aria-haspopup="dialog" aria-expanded="false">Help</button>
     <button class="btn ghost" id="installBtn" hidden>Install app</button>
     <button class="icon-btn" id="notifBtn" aria-label="Notifications, 2 unread" aria-haspopup="dialog" aria-expanded="false">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
@@ -60,25 +61,25 @@
 <!-- sidebar -->
 <nav class="side" aria-label="Primary">
   <div class="section">Workspace</div>
-  <a href="#" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
-  <a href="#"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
-  <a href="#"><span class="ico" aria-hidden="true">◆</span>Meeting Prep</a>
+  <a href="#dashboard" data-tab="pipeline" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
+  <a href="#view-accounts" data-tab="accounts"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">◆</span>Meeting Prep</a>
   <div class="section">Agents</div>
-  <a href="#"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
-  <a href="#"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
-  <a href="#"><span class="ico" aria-hidden="true">▶</span>Demo Builder</a>
-  <a href="#"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
+  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
+  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">▶</span>Demo Builder</a>
+  <a href="#view-followup" data-tab="followup"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
   <div class="section">Insights</div>
-  <a href="#"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
-  <a href="#"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
 </nav>
 
 <!-- main -->
 <main class="main" id="main">
   <div class="page-head">
     <div>
-      <h1>Pipeline</h1>
-      <p>Win deals with working software · Accra</p>
+      <h1 id="viewTitle">Pipeline</h1>
+      <p id="viewSubtitle">Win deals with working software · Accra</p>
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn ghost sm" id="emptyToggle">Toggle empty state</button>
@@ -96,7 +97,7 @@
     </div>
   </section>
 
-  <div id="dashboard">
+  <div id="dashboard" class="view" data-view="pipeline">
     <!-- KPIs -->
     <section class="kpi" aria-label="Key metrics">
       <div class="card">
@@ -184,6 +185,10 @@
           <div class="body"><div class="name">Demo Builder</div><div class="st">Vertex POC deployed · healthy</div></div>
           <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel deployment" disabled><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Redeploy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
         </div>
+        <div class="brief" id="briefBox">
+          <div class="row"><strong>Sourced brief</strong><button class="btn ghost sm" id="briefBtn">Generate</button></div>
+          <div class="brief-body" id="briefBody">No brief yet. Add evidence, then generate a sourced draft for human review.</div>
+        </div>
       </section>
     </div>
 
@@ -225,15 +230,87 @@
       </section>
     </div>
   </div>
+
+  <div class="view" id="view-accounts" data-view="accounts" hidden>
+    <section class="card">
+      <h2>Accounts <span class="sub">6 records · dedupe on domain</span></h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Account</th><th>Domain</th><th>ICP fit</th><th>Stage</th></tr></thead>
+          <tbody id="accountRows">
+            <tr><td>Acme Logistics</td><td>acme.example</td><td>82</td><td><span class="tag view">researching</span></td></tr>
+            <tr><td>BluePeak Health</td><td>bluepeak.example</td><td>74</td><td>Research</td></tr>
+            <tr><td>Nimbus Retail</td><td>nimbus.example</td><td>88</td><td>Enriched</td></tr>
+            <tr><td>Cobalt Bank</td><td>cobalt.example</td><td>91</td><td>Demo</td></tr>
+            <tr><td>Vertex Energy</td><td>vertex.example</td><td>79</td><td>POC</td></tr>
+            <tr><td>Orbit Foods</td><td>orbit.example</td><td>68</td><td>Proposal</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Duplicate domains are merged on create. Opt-out suppression is checked before any contact is stored.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-demos" data-view="demos" hidden>
+    <section class="card">
+      <h2>Demo &amp; POC studio <span class="sub">result-first, not feature tours</span></h2>
+      <div class="grid3">
+        <button class="demo" data-demo="Cobalt Bank" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Cobalt Bank · v2</div>
+          <div class="url" data-demo-url="/d/cobalt-v2">/d/cobalt-v2</div>
+          <div class="bar"><div style="width:78%"></div></div>
+          <div class="meta">4 views · 12m40s avg · 3 clicks</div>
+        </button>
+        <button class="demo" data-demo="Vertex Energy" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Vertex Energy · POC</div>
+          <div class="url" data-demo-url="/p/vertex">/p/vertex</div>
+          <div class="bar"><div style="width:54%"></div></div>
+          <div class="meta">2 views · 6m10s</div>
+        </button>
+        <button class="demo" data-demo="Nimbus Retail" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Nimbus Retail · v1</div>
+          <div class="url" data-demo-url="/d/nimbus-v1">/d/nimbus-v1</div>
+          <div class="bar"><div style="width:31%"></div></div>
+          <div class="meta">Ready to deploy · approval required</div>
+        </button>
+      </div>
+      <div class="note">POCs stay blocked until 3–5 written success criteria, a decision maker, and a decision date exist.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-followup" data-view="followup" hidden>
+    <section class="card">
+      <h2>Outreach queue <span class="sub">draft → approved → sent</span></h2>
+      <div class="queue">
+        <div class="queue-row"><span class="tag view">draft</span><span>Cobalt Bank — reply to CTO</span><span class="muted">risk: claims need source</span></div>
+        <div class="queue-row"><span class="tag hot">approved</span><span>Nimbus Retail — demo recap</span><span class="muted">human approved</span></div>
+        <div class="queue-row"><span class="tag live">sent</span><span>Orbit Foods — proposal follow-up</span><span class="muted">2d ago</span></div>
+      </div>
+      <div class="note">No autonomous sends. A human approves every draft; suppressed contacts are blocked on every path.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-metrics" data-view="metrics" hidden>
+    <section class="card">
+      <h2>Outcome metrics <span class="sub">value / denominator</span></h2>
+      <div class="kpi">
+        <div class="card"><h3>Technical win rate</h3><div class="v">64%</div><div class="d">7 of 11 qualified deals</div></div>
+        <div class="card"><h3>POC success</h3><div class="v">58%</div><div class="d">7 of 12 POCs, including abandoned</div></div>
+        <div class="card"><h3>Demo conversion</h3><div class="v">41%</div><div class="d">14 of 34 demos advanced in 14d</div></div>
+        <div class="card"><h3>Agent approval rate</h3><div class="v">83%</div><div class="d">10 of 12 drafts approved by humans</div></div>
+      </div>
+      <div class="note">Activity counts are not outcomes. Every percentage shows its denominator so a small sample cannot look like proof.</div>
+    </section>
+  </div>
 </main>
 
 <!-- mobile tab bar -->
 <nav class="tabbar" aria-label="Primary mobile">
-  <a href="#" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
-  <a href="#"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
-  <a href="#"><span class="ico" aria-hidden="true">▶</span>Demos</a>
-  <a href="#"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
-  <a href="#"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
+  <a href="#dashboard" data-tab="pipeline" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
+  <a href="#view-accounts" data-tab="accounts"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">▶</span>Demos</a>
+  <a href="#view-followup" data-tab="followup"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
 </nav>
 
 <!-- scrim -->
@@ -258,6 +335,15 @@
     <div class="log"><div class="t">10:40</div><div class="a">Enrichment · Nimbus Retail</div><div class="d">Matched CFO, CTO, VP Ops. Verified emails. $0.02 · 9s</div></div>
     <div class="log"><div class="t">10:31</div><div class="a">Demo Builder · Vertex Energy</div><div class="d">Injected branding, deployed preview, smoke test passed. $0.18 · 42s</div></div>
     <div class="log"><div class="t">10:12</div><div class="a">Follow-up Agent · Cobalt Bank</div><div class="d">Drafted reply from call notes. Awaiting human approval. $0.01 · 6s</div></div>
+  </div>
+</aside>
+
+<!-- help and documentation panel -->
+<aside class="panel" id="helpPanel" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+  <header><h2 id="helpTitle">Help &amp; documentation</h2><button class="mini" data-close aria-label="Close help">✕</button></header>
+  <div class="body">
+    <input id="helpSearch" type="search" placeholder="Search guides, metrics, agents…" aria-label="Search help articles" style="width:100%;margin-bottom:12px" />
+    <div id="helpList"></div>
   </div>
 </aside>
 
@@ -287,6 +373,7 @@
 
 <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
+<script>window.ZOF_CC_CONFIG = { apiBase: '/api', appHost: location.host };</script>
 <script src="./js/app.js"></script>
 </body>
 </html>

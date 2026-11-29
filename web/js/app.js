@@ -4,7 +4,68 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var APP_HOST = (window.ZOF_CC_CONFIG && window.ZOF_CC_CONFIG.appHost) || location.host;
+  var API_BASE = (window.ZOF_CC_CONFIG && window.ZOF_CC_CONFIG.apiBase) || '';
+  var apiToken = null;
+  var helpArticles = [];
   function demoUrl(path) { return APP_HOST + path; }
+
+  async function apiFetch(path, options) {
+    if (!API_BASE) throw new Error('no-api');
+    if (!apiToken) {
+      var login = await fetch(API_BASE + '/sessions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: 'zof-demo' })
+      });
+      var session = await login.json();
+      apiToken = session.token;
+      if (!apiToken) throw new Error('login-failed');
+    }
+    var headers = Object.assign({ 'content-type': 'application/json' }, (options && options.headers) || {});
+    headers.authorization = 'Bearer ' + apiToken;
+    var response = await fetch(API_BASE + path, Object.assign({}, options, { headers: headers }));
+    if (!response.ok) throw new Error('api-error-' + response.status);
+    return response.json();
+  }
+
+  var viewMeta = {
+    pipeline: ['Pipeline', 'Win deals with working software · Accra'],
+    accounts: ['Accounts', 'Sourced records with dedupe and suppression'],
+    demos: ['Demo & POC studio', 'Result-first previews with approval gates'],
+    followup: ['Follow-up', 'Draft → approved → sent, never autonomous'],
+    metrics: ['Metrics', 'Outcomes with visible denominators']
+  };
+  function setView(name, updateHash) {
+    if (!viewMeta[name]) name = 'pipeline';
+    $$('.view').forEach(function (view) {
+      view.hidden = view.getAttribute('data-view') !== name;
+    });
+    $$('[data-tab]').forEach(function (link) {
+      if (link.getAttribute('data-tab') === name) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    var title = $('#viewTitle');
+    var subtitle = $('#viewSubtitle');
+    if (title) title.textContent = viewMeta[name][0];
+    if (subtitle) subtitle.textContent = viewMeta[name][1];
+    var empty = $('#emptyState');
+    var dashboard = $('#dashboard');
+    if (name !== 'pipeline' && empty) empty.hidden = true;
+    if (name !== 'pipeline' && dashboard) dashboard.hidden = false;
+    if (updateHash && history.replaceState) {
+      history.replaceState(null, '', name === 'pipeline' ? '#dashboard' : '#view-' + name);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  $$('[data-tab]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      setView(this.getAttribute('data-tab'), true);
+    });
+  });
+  var initialHash = String(location.hash || '').replace('#', '');
+  if (initialHash.indexOf('view-') === 0) setView(initialHash.slice(5), false);
+  else if (initialHash === 'dashboard') setView('pipeline', false);
 
   /* ---------- toasts ---------- */
   var toasts = $('#toasts');
@@ -121,6 +182,55 @@
   scrim.addEventListener('click', closePanels);
   $$('[data-close]').forEach(function (b) { b.addEventListener('click', closePanels); });
 
+  function renderHelp(query) {
+    var list = $('#helpList');
+    if (!list) return;
+    list.textContent = '';
+    var q = String(query || '').toLowerCase().trim();
+    var shown = helpArticles.filter(function (article) {
+      return !q || (article.title + ' ' + article.tags + ' ' + article.body).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!shown.length) {
+      var empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.textContent = 'No article matches that search.';
+      list.appendChild(empty);
+      return;
+    }
+    shown.forEach(function (article) {
+      var item = document.createElement('section');
+      item.className = 'help-item';
+      var tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = article.tags.split(' ')[0];
+      var title = document.createElement('h3');
+      title.textContent = article.title;
+      var body = document.createElement('p');
+      body.textContent = article.body;
+      item.appendChild(tag);
+      item.appendChild(title);
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+  }
+  function loadHelp() {
+    if (window.ZOF_HELP_ARTICLES && window.ZOF_HELP_ARTICLES.length) {
+      helpArticles = window.ZOF_HELP_ARTICLES;
+      renderHelp('');
+      return;
+    }
+    fetch('./help.json')
+      .then(function (r) { return r.json(); })
+      .then(function (items) { helpArticles = items; renderHelp(''); })
+      .catch(function () { renderHelp(''); });
+  }
+  loadHelp();
+  $('#helpBtn').addEventListener('click', function () {
+    if (openPanel === $('#helpPanel')) closePanels();
+    else openPanelEl($('#helpPanel'), this);
+  });
+  $('#helpSearch').addEventListener('input', function () { renderHelp(this.value); });
+
   /* ---------- demo modal ---------- */
   var demoModal = $('#demoModal');
   var lastFocus = null;
@@ -161,6 +271,10 @@
     if (e.key === '/' && document.activeElement !== $('#search')) {
       e.preventDefault();
       $('#search').focus();
+    }
+    if (e.key === '?' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      openPanelEl($('#helpPanel'), $('#helpBtn'));
     }
   });
 
@@ -213,6 +327,127 @@
     log.querySelector('.a').textContent = name + ' · manual';
     log.querySelector('.d').textContent = detail;
     body.insertBefore(log, body.firstChild);
+  }
+
+  function localSourcedBrief() {
+    var claims = [
+      {
+        claim: 'Acme Logistics operates a regional freight network.',
+        source_url: 'https://example.com/acme/overview',
+        artifact_ref: 'sample-acme-overview'
+      },
+      {
+        claim: 'Acme Logistics is evaluating route optimisation tooling.',
+        source_url: 'https://example.com/acme/stack',
+        artifact_ref: 'sample-acme-stack'
+      },
+      {
+        claim: 'Acme Logistics named a CFO sponsor for the pilot.',
+        source_url: 'https://example.com/acme/sponsor',
+        artifact_ref: 'sample-acme-sponsor'
+      }
+    ];
+    return {
+      brief: {
+        summary: 'Sourced brief for Acme Logistics: ' + claims.length + ' sample claims. Human approval required before use.',
+        claims: claims,
+        provider: 'local-fixture',
+        prompt_version: 'sourced-research-brief-v1',
+        cost: 0
+      },
+      task: { status: 'awaiting_approval' }
+    };
+  }
+
+  function renderBrief(data, mode) {
+    var body = $('#briefBody');
+    if (!body) return;
+    body.textContent = '';
+    var brief = data && data.brief ? data.brief : localSourcedBrief().brief;
+    var claims = typeof brief.claims === 'string' ? JSON.parse(brief.claims) : brief.claims;
+    var head = document.createElement('div');
+    head.className = 'ok';
+    head.textContent = mode + ' · status: ' + ((data && data.task && data.task.status) || 'draft') + ' · ' + (brief.provider || 'fixture');
+    body.appendChild(head);
+    var summary = document.createElement('div');
+    summary.textContent = brief.summary;
+    summary.style.marginTop = '6px';
+    body.appendChild(summary);
+    claims.forEach(function (claim) {
+      var row = document.createElement('div');
+      row.className = 'help-item';
+      var text = document.createElement('div');
+      text.textContent = claim.claim;
+      var link = document.createElement('a');
+      link.href = claim.source_url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'source ↗';
+      link.style.fontSize = '10.5px';
+      row.appendChild(text);
+      row.appendChild(link);
+      body.appendChild(row);
+    });
+    var note = document.createElement('div');
+    note.className = 'muted';
+    note.style.marginTop = '8px';
+    note.textContent = 'Draft only — no send path. A human must approve this before use.';
+    body.appendChild(note);
+  }
+
+  async function generateApiBrief() {
+    var account = await apiFetch('/accounts', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'Acme Logistics', domain: 'acme.example', icp_fit: 82 })
+    });
+    var local = localSourcedBrief().brief.claims;
+    for (var i = 0; i < local.length; i++) {
+      await apiFetch('/evidence', {
+        method: 'POST',
+        body: JSON.stringify({
+          account_id: account.item.id,
+          claim: local[i].claim,
+          source_url: local[i].source_url,
+          artifact_ref: local[i].artifact_ref
+        })
+      });
+    }
+    var task = await apiFetch('/agent-tasks', {
+      method: 'POST',
+      body: JSON.stringify({
+        idempotency_key: 'demo-acme-research-' + Date.now(),
+        kind: 'account_research',
+        account_id: account.item.id,
+        dry_run: true
+      })
+    });
+    var id = task.item.id;
+    await apiFetch('/agent-tasks/' + id + '/claim', {
+      method: 'POST',
+      body: JSON.stringify({ agent_id: 'research-agent' })
+    });
+    return apiFetch('/agent-tasks/' + id + '/complete', {
+      method: 'POST',
+      body: JSON.stringify({ agent_id: 'research-agent', requires_approval: true })
+    });
+  }
+
+  var briefBtn = $('#briefBtn');
+  if (briefBtn) {
+    briefBtn.addEventListener('click', async function () {
+      var button = this;
+      button.disabled = true;
+      button.textContent = 'Working…';
+      try {
+        renderBrief(await generateApiBrief(), 'API · sourced fixture');
+        toast('Sourced brief drafted. Human approval required.', 'ok');
+      } catch {
+        renderBrief(localSourcedBrief(), 'Local demo · no model call');
+        toast('API unavailable — showing local sourced demo.', 'ok');
+      }
+      button.disabled = false;
+      button.textContent = 'Generate';
+    });
   }
 
   /* ---------- onboarding empty state ---------- */

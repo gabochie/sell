@@ -13,6 +13,9 @@ test('server serves the app shell and assets', async (t) => {
     ['/styles/tokens.css', '#2563EB'],
     ['/styles/app.css', '.brand'],
     ['/js/app.js', 'APP_HOST'],
+    ['/js/app.js', 'function setView'],
+    ['/help.json', '"id": "welcome"'],
+    ['/index.html', 'data-tab="metrics"'],
     ['/manifest.json', 'Zof Command Center'],
     ['/icons/icon.svg', '#0B1220'],
   ];

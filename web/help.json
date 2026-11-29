@@ -1,0 +1,56 @@
+[
+  {
+    "id": "welcome",
+    "title": "Start here: what this tool is",
+    "tags": "overview mvp command center",
+    "body": "A single-operator surface for one Sales Engineer. It tracks pipeline, demos, evidence, and agent runs. Sample data is visible with ?demo=1; the served version otherwise requires the reviewer password zof-demo."
+  },
+  {
+    "id": "metrics",
+    "title": "Why metrics show denominators",
+    "tags": "metrics technical win rate poc conversion",
+    "body": "A percentage without its denominator is not trustworthy. Every outcome metric here stores value and denominator so you can see how many deals or runs it covers. Activity counts are not treated as outcomes."
+  },
+  {
+    "id": "evidence",
+    "title": "Evidence and sourced claims",
+    "tags": "evidence source url claim artifact",
+    "body": "Every customer-facing claim must link to one URL and an optional artifact. The brief generator only uses evidence rows you added; it will not invent a source. Unsourced claims are rejected."
+  },
+  {
+    "id": "agents",
+    "title": "How agents work here",
+    "tags": "agent research task dry run idempotency",
+    "body": "Agents are operators with their own identity in the audit log. Research tasks are dry-run by default and use idempotency keys so a retry cannot create duplicates. Agents cannot send messages or change guardrails."
+  },
+  {
+    "id": "approval",
+    "title": "Human approval and kill switch",
+    "tags": "approval human in the loop cancel kill switch",
+    "body": "A generated brief goes to review, never straight to a prospect. Only a human session can approve it. Any running agent can be cancelled; suppression and approval rules cannot be changed by an agent."
+  },
+  {
+    "id": "suppression",
+    "title": "Opt-out suppression",
+    "tags": "suppression opt out privacy gdpr",
+    "body": "A suppression record is permanent. It is checked before any contact is created, enriched, exported, or queued for outreach. An objection is recorded, not deleted, so future imports cannot reintroduce the person."
+  },
+  {
+    "id": "demo-links",
+    "title": "Demo and POC links",
+    "tags": "demo poc link preview",
+    "body": "Links are built from the current host. In production the app moves to app.sell.gabochie.com while marketing stays at sell.gabochie.com, with no code change needed."
+  },
+  {
+    "id": "offline",
+    "title": "Offline mode and install",
+    "tags": "offline pwa install service worker",
+    "body": "The shell caches locally and shows an offline fallback. Agent runs are queued conceptually while offline; no generation happens until a connection and approval path are available."
+  },
+  {
+    "id": "api",
+    "title": "API and automation",
+    "tags": "api mcp developer automation",
+    "body": "The scoped API runs on port 8787 with npm run api. It exposes health, sessions, accounts, evidence, briefs, agent tasks, suppressions, audit, metrics, and help. Every UI action is intended to have API parity."
+  }
+]

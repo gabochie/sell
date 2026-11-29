@@ -14,11 +14,13 @@ A single-operator Sales Engineer command center for humans and agents. This is t
 │   ├── styles/
 │   │   ├── tokens.css        trust palette and design tokens
 │   │   └── app.css           layout and component styles
-│   ├── js/app.js             interactions, demo gate, agent fleet state
+│   ├── js/app.js             interactions, demo gate, help, agent briefs
+│   ├── help.json             in-app help articles
 │   └── icons/                brand icons
 ├── open-me.html              single-file copy you can double-click
-├── scripts/serve.mjs         zero-dependency local/static server
-├── api/                      scoped API, sessions, rate limiting, audit trail
+├── scripts/serve.mjs         zero-dependency local/static server with API proxy
+├── scripts/build-standalone.mjs  rebuilds open-me.html
+├── api/                      scoped API, sessions, AI adapter, audit trail
 ├── db/                       dialect-neutral schema and migration
 ├── config/                   dev / staging / prod config shapes
 ├── .env.example              environment variable template
@@ -35,7 +37,9 @@ npm start
 
 Easiest: double-click `open-me.html` — it opens the full dashboard in your browser with no server, no password, and no setup.
 
-The served version is at `http://localhost:4173/?demo=1`; plain `http://localhost:4173` shows the reviewer gate (password `zof-demo`). Start the scoped API separately with `npm run api` (HTTP `8787`); it exposes `/api/health`, `/api/sessions`, `/api/accounts`, `/api/agent-tasks`, `/api/suppressions`, `/api/audit`, and `/api/metrics`. No dependencies need installing; everything uses only Node.js built-ins.
+The served version is at `http://localhost:4173/?demo=1`; plain `http://localhost:4173` shows the reviewer gate (password `zof-demo`). Start the scoped API separately with `npm run api` (HTTP `8787`); the static server proxies `/api` to it. Endpoints cover health, sessions, help, accounts, evidence, briefs, agent tasks, suppressions, audit, and metrics. No dependencies need installing; everything uses only Node.js built-ins.
+
+Click **Help** (or press `?`) for searchable in-app documentation. Click **Generate** in Agent Activity to draft a sourced brief: claims must have HTTP URLs, the draft waits for human approval, and no send path exists. The default AI provider is `fixture`; set `ZOF_LLM_PROVIDER=openai` and `ZOF_LLM_API_KEY` for a live model. Rebuild the double-click file with `npm run build:standalone`.
 
 ## Automated checks
 
@@ -49,7 +53,7 @@ This runs, in order:
 2. `tests/structure.test.mjs` — required files and folders exist.
 3. `tests/design.test.mjs` — trust palette tokens are present, legacy neon colors are absent, stylesheet order is correct, manifest and icons use the navy brand.
 4. `tests/smoke.test.mjs` — every route returns 200 with expected content, missing routes return 404, and path traversal is rejected.
-5. `tests/api.test.mjs` — sessions, rate limiting, tenant scoping, dedupe, suppression, idempotency, agent approval, audit actors, and metrics denominators.
+5. `tests/api.test.mjs` — sessions, rate limiting, tenant scoping, dedupe, suppression, idempotency, help articles, sourced brief generation, human approval, audit actors, and metrics denominators.
 
 ## CI/CD
 
@@ -104,8 +108,12 @@ Blue is the dominant hue because it is consistently associated with reliability 
 ## MVP scope
 
 - Command center shell with dashboard, pipeline board, agent activity, evidence and outreach surfaces.
+- Five responsive views wired to the mobile bottom bar and sidebar: pipeline, accounts, demos, follow-up, and metrics.
+- Searchable in-app help and documentation drawer, backed by `web/help.json`.
+- Sourced research brief generation with URL-per-claim validation, draft status, human approval, and no send path.
+- Agent identity, dry-run, idempotency, cancellation, and separate human/agent audit actors.
 - Host-aware demo links with optional `window.ZOF_CC_CONFIG.appHost` override.
 - Offline fallback and installable PWA manifest.
 - Automated quality gates and safe static deployment.
 
-A scoped, JSON-backed API foundation is in place; Postgres migration, MCP tool bindings, and public marketing pages remain in later roadmap phases.
+A scoped, JSON-backed API foundation and pluggable AI adapter are in place; Postgres migration, MCP tool bindings, and public marketing pages remain in later roadmap phases.

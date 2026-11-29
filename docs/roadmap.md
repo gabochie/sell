@@ -51,7 +51,7 @@ This is the sequenced plan for the Zof Sales Engineer Command Center. Each phase
 - Dev / staging / prod with identical config shape; CI gates: typecheck, lint, unit, integration, e2e, evals, invariant checks.
 - Layout, command palette, seeded data, structured logging, secret store.
 
-**Progress:** scoped repository, dialect-neutral schema and migration, dev/staging/prod config shapes, rate-limited sessions, tenant-scoped accounts and contacts, suppression, agent task lifecycle with human approval, audit log, metrics denominators, and API tests are in place.
+**Progress:** scoped repository, dialect-neutral schema and migration, dev/staging/prod config shapes, rate-limited sessions, tenant-scoped accounts and contacts, suppression, searchable help, sourced-brief AI adapter, agent task lifecycle with human approval, audit log, metrics denominators, and API tests are in place.
 
 **Exit gate:** a trivial change deploys to staging through CI; a deliberate failing test blocks the merge; rollback works.
 
@@ -62,6 +62,8 @@ This is the sequenced plan for the Zof Sales Engineer Command Center. Each phase
 - Agent identities, scoped tokens, owners, budgets, and kill switches; identity recorded separately from human identity in the audit log.
 - Task queue with claim / progress / complete / escalate states, human approval requests, and structured handoff context.
 - Typed API/MCP-compatible tools with dry-run, idempotency keys, and structured errors. Every UI action gets API parity from this point onward.
+
+**Progress:** an agent can claim a sourced research task via API with dry-run, generate a draft with prompt version and cost record, request approval, and a human can approve or reject; the full trail is queryable. The default provider is a sourced fixture until a live model key is configured.
 
 **Exit gate:** an agent claims a research task, runs it via API with dry-run, requests approval, completes after a human approves, and the full trail is queryable.
 

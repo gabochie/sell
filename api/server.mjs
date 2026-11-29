@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { RateLimiter, SessionStore, safeEqual } from './security.mjs';
+import { generateBrief } from './ai.mjs';
 
 function send(res, status, body) {
   const payload = JSON.stringify(body);
@@ -76,6 +77,11 @@ export function createApiServer({ store, config, emit = () => {} }) {
         });
         status = 201;
         return send(res, status, { token, tenantId });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/help') {
+        status = 200;
+        return send(res, status, { items: config.helpArticles || [] });
       }
 
       const authorization = String(req.headers.authorization || '');
@@ -173,6 +179,43 @@ export function createApiServer({ store, config, emit = () => {} }) {
         return send(res, status, { item });
       }
 
+      if (req.method === 'GET' && url.pathname === '/api/evidence') {
+        status = 200;
+        return send(res, status, { items: store.list('evidence', tenantId) });
+      }
+
+      if (req.method === 'POST' && url.pathname === '/api/evidence') {
+        const body = await readJson(req);
+        if (!validateString(body.claim) || !/^https?:\/\//i.test(String(body.source_url || ''))) {
+          status = 400;
+          return error(res, status, 'claim_and_http_source_required');
+        }
+        const item = store.insert('evidence', {
+          id: randomUUID(),
+          tenant_id: tenantId,
+          account_id: validateString(body.account_id) ? body.account_id : null,
+          claim: body.claim.trim(),
+          source_url: String(body.source_url).trim(),
+          artifact_ref: validateString(body.artifact_ref) ? body.artifact_ref.trim() : null,
+          created_at: new Date().toISOString()
+        });
+        await store.audit({
+          tenant_id: tenantId,
+          actor_type: 'human',
+          actor_id: 'reviewer',
+          action: 'evidence.added',
+          detail: item.claim
+        });
+        await store.save();
+        status = 201;
+        return send(res, status, { item });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/briefs') {
+        status = 200;
+        return send(res, status, { items: store.list('briefs', tenantId) });
+      }
+
       if (req.method === 'GET' && url.pathname === '/api/agent-tasks') {
         status = 200;
         return send(res, status, { items: store.list('tasks', tenantId) });
@@ -196,6 +239,7 @@ export function createApiServer({ store, config, emit = () => {} }) {
           tenant_id: tenantId,
           idempotency_key: body.idempotency_key,
           kind: body.kind,
+          account_id: validateString(body.account_id) ? body.account_id : null,
           status: 'queued',
           dry_run: body.dry_run !== false,
           created_at: new Date().toISOString()
@@ -212,7 +256,7 @@ export function createApiServer({ store, config, emit = () => {} }) {
         return send(res, status, { item });
       }
 
-      const taskMatch = url.pathname.match(/^\/api\/agent-tasks\/([^/]+)\/(claim|complete|approve)$/);
+      const taskMatch = url.pathname.match(/^\/api\/agent-tasks\/([^/]+)\/(claim|complete|approve|reject)$/);
       if (req.method === 'POST' && taskMatch) {
         const task = store.find('tasks', tenantId, taskMatch[1]);
         if (!task) {
@@ -229,17 +273,71 @@ export function createApiServer({ store, config, emit = () => {} }) {
           status = 409;
           return error(res, status, 'task_not_running');
         }
-        if (action === 'approve' && task.status !== 'awaiting_approval') {
+        if ((action === 'approve' || action === 'reject') && task.status !== 'awaiting_approval') {
           status = 409;
           return error(res, status, 'approval_not_required');
+        }
+        const agentId = validateString(body.agent_id) ? body.agent_id : 'research-agent';
+        let generatedBrief = null;
+        if (action === 'complete' && body.requires_approval && task.kind === 'account_research') {
+          const account = task.account_id ? store.find('accounts', tenantId, task.account_id) : null;
+          if (!account) {
+            status = 422;
+            return error(res, status, 'account_required');
+          }
+          const evidence = store
+            .list('evidence', tenantId)
+            .filter((row) => !row.account_id || row.account_id === account.id);
+          let brief;
+          try {
+            brief = await generateBrief({
+              account,
+              evidence,
+              provider: config.llmProvider,
+              apiKey: config.llmApiKey
+            });
+          } catch {
+            status = 422;
+            return error(res, status, 'sourced_evidence_required');
+          }
+          generatedBrief = store.insert('briefs', {
+            id: randomUUID(),
+            tenant_id: tenantId,
+            account_id: account.id,
+            summary: brief.summary,
+            claims: JSON.stringify(brief.claims),
+            provider: brief.provider,
+            prompt_version: brief.prompt_version,
+            cost: brief.cost,
+            status: 'draft',
+            created_at: new Date().toISOString()
+          });
+          store.insert('agent_runs', {
+            id: randomUUID(),
+            tenant_id: tenantId,
+            task_id: task.id,
+            agent_id: agentId,
+            model: brief.provider,
+            prompt_version: brief.prompt_version,
+            cost: brief.cost,
+            created_at: new Date().toISOString()
+          });
+          store.update('tasks', tenantId, task.id, { brief_id: generatedBrief.id });
+        }
+        if ((action === 'approve' || action === 'reject') && task.brief_id) {
+          store.update('briefs', tenantId, task.brief_id, {
+            status: action === 'approve' ? 'approved' : 'rejected'
+          });
+          generatedBrief = store.find('briefs', tenantId, task.brief_id);
         }
         const next = {
           claim: 'running',
           complete: body.requires_approval ? 'awaiting_approval' : 'completed',
-          approve: 'completed'
+          approve: 'completed',
+          reject: 'rejected'
         }[action];
-        const actorType = action === 'approve' ? 'human' : 'agent';
-        const actorId = action === 'approve' ? 'reviewer' : validateString(body.agent_id) ? body.agent_id : 'agent';
+        const actorType = action === 'approve' || action === 'reject' ? 'human' : 'agent';
+        const actorId = actorType === 'human' ? 'reviewer' : agentId;
         store.update('tasks', tenantId, task.id, { status: next, updated_at: new Date().toISOString() });
         await store.audit({
           tenant_id: tenantId,
@@ -250,7 +348,7 @@ export function createApiServer({ store, config, emit = () => {} }) {
         });
         await store.save();
         status = 200;
-        return send(res, status, { item: { ...task, status: next } });
+        return send(res, status, { item: { ...task, status: next }, brief: generatedBrief });
       }
 
       if (req.method === 'POST' && url.pathname === '/api/suppressions') {
