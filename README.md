@@ -61,6 +61,7 @@ This runs, in order:
 4. `tests/smoke.test.mjs` — every route returns 200 with expected content, missing routes return 404, and path traversal is rejected.
 5. `tests/api.test.mjs` — sessions, rate limiting, tenant scoping, dedupe, suppression, idempotency, help articles, sourced brief generation, human approval, audit actors, and metrics denominators.
 6. `tests/security.test.mjs` — edge authentication, signed sessions, fail-closed configuration, no client-side bypass, and security headers.
+7. `tests/navigation.test.mjs` — five distinct views, hash links, tab targets, and no pipeline re-show bug.
 
 ## CI/CD
 

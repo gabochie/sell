@@ -50,8 +50,8 @@
     if (subtitle) subtitle.textContent = viewMeta[name][1];
     var empty = $('#emptyState');
     var dashboard = $('#dashboard');
-    if (name !== 'pipeline' && empty) empty.hidden = true;
-    if (name !== 'pipeline' && dashboard) dashboard.hidden = false;
+    if (empty && name !== 'pipeline') empty.classList.remove('show');
+    if (dashboard && empty && empty.classList.contains('show')) dashboard.hidden = true;
     if (updateHash && history.replaceState) {
       history.replaceState(null, '', name === 'pipeline' ? '#dashboard' : '#view-' + name);
     }
@@ -430,11 +430,12 @@
   var emptyState = $('#emptyState');
   $('#emptyToggle').addEventListener('click', function () {
     var showingEmpty = emptyState.classList.toggle('show');
-    dashboard.style.display = showingEmpty ? 'none' : '';
+    dashboard.hidden = showingEmpty;
+    setView('pipeline', false);
   });
   $('#seedBtn').addEventListener('click', function () {
     emptyState.classList.remove('show');
-    dashboard.style.display = '';
+    dashboard.hidden = false;
     toast('Demo pipeline seeded — 6 accounts, 2 agents running.', 'ok');
   });
   $('#addAcctBtn').addEventListener('click', function () {
