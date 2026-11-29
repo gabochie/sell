@@ -9,13 +9,7 @@ export async function buildStandalone() {
   const tokens = await readFile(path.join(root, 'web/styles/tokens.css'), 'utf8');
   const styles = await readFile(path.join(root, 'web/styles/app.css'), 'utf8');
   const help = await readFile(path.join(root, 'web/help.json'), 'utf8');
-  let script = await readFile(path.join(root, 'web/js/app.js'), 'utf8');
-
-  script = script.replace(/sessionStorage\.setItem\('zofcc-auth', '1'\);/g, '');
-  script = script.replace(
-    "if (sessionStorage.getItem('zofcc-auth') === '1') gate.classList.add('hide');",
-    "gate.classList.add('hide');"
-  );
+  const script = await readFile(path.join(root, 'web/js/app.js'), 'utf8');
 
   let output = html
     .replace('<link rel="stylesheet" href="./styles/tokens.css" />', '<style>' + tokens + '</style>')
@@ -26,8 +20,6 @@ export async function buildStandalone() {
       '<script>window.ZOF_CC_CONFIG = { appHost: \'sell.gabochie.com\' };</script><script>window.ZOF_HELP_ARTICLES = ' + help + ';</script>'
     )
     .replace('<script src="./js/app.js"></script>', '<script>' + script + '</script>');
-
-  output = output.replace(/<!-- reviewer demo login gate -->[\s\S]*?(?=<!-- top bar -->)/, '');
 
   await writeFile(path.join(root, 'open-me.html'), output);
   await writeFile(path.join(root, 'review.html'), output);

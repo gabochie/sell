@@ -39,9 +39,13 @@ npm start
 
 Easiest: double-click `review.html` (or `open-me.html`) — it opens the full dashboard in your browser with no server, no login gate, and no setup.
 
-The served version is at `http://localhost:4173/?demo=1`; plain `http://localhost:4173` shows the reviewer gate (password `zof-demo`). Start the scoped API separately with `npm run api` (HTTP `8787`); the static server proxies `/api` to it. Endpoints cover health, sessions, help, accounts, evidence, briefs, agent tasks, suppressions, audit, and metrics. No dependencies need installing; everything uses only Node.js built-ins.
+The served version is at `http://localhost:4173` with no client-side login gate. Start the scoped API separately with `npm run api` (HTTP `8787`); the static server proxies `/api` to it. Endpoints cover health, sessions, help, accounts, evidence, briefs, agent tasks, suppressions, audit, and metrics. No dependencies need installing; everything uses only Node.js built-ins.
 
 Click **Help** (or press `?`) for searchable in-app documentation. Click **Generate** in Agent Activity to draft a sourced brief: claims must have HTTP URLs, the draft waits for human approval, and no send path exists. The default AI provider is `fixture`; set `ZOF_LLM_PROVIDER=openai` and `ZOF_LLM_API_KEY` for a live model. Rebuild the double-click file with `npm run build:standalone`.
+
+## Cloudflare Pages security
+
+Production access is enforced by `functions/_middleware.js` at the Cloudflare edge. Set `ACCESS_PASSWORD` and `SESSION_SECRET` in **Cloudflare → Workers & Pages → sell → Settings → Environment variables**; the site fails closed with HTTP 503 until both are present. Sessions are HMAC-SHA256 signed, `HttpOnly`, `Secure`, `SameSite=Lax`, and expire after 8 hours. There is no client-side bypass and no service-worker shell cache. `web/_headers` adds `no-store`, a content security policy, `nosniff`, frame denial, and a strict referrer policy. For email-based SSO, Cloudflare Access can be layered in front of the same site.
 
 ## Automated checks
 
@@ -56,11 +60,12 @@ This runs, in order:
 3. `tests/design.test.mjs` — trust palette tokens are present, legacy neon colors are absent, stylesheet order is correct, manifest and icons use the navy brand.
 4. `tests/smoke.test.mjs` — every route returns 200 with expected content, missing routes return 404, and path traversal is rejected.
 5. `tests/api.test.mjs` — sessions, rate limiting, tenant scoping, dedupe, suppression, idempotency, help articles, sourced brief generation, human approval, audit actors, and metrics denominators.
+6. `tests/security.test.mjs` — edge authentication, signed sessions, fail-closed configuration, no client-side bypass, and security headers.
 
 ## CI/CD
 
 - **CI** (`.github/workflows/ci.yml`) runs `npm run check` on every push and pull request to `main`, and on manual dispatch.
-- **Deploy** (`.github/workflows/deploy.yml`) re-runs the full checks, then syncs `web/` to the server on a `v*` tag or manual dispatch. It never deploys a failing build.
+- **Deploy** (`.github/workflows/deploy.yml`) re-runs the full checks, then syncs `web/` to the server on a `v*` tag or manual dispatch. It never deploys a failing build. Cloudflare Pages deploys from Git with output directory `web/` and root `functions/`; the SSH workflow is unused for Pages.
 
 Required repository secrets for deploy:
 

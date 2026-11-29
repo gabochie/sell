@@ -8,6 +8,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const required = [
   'index.html',
+  'functions/_middleware.js',
+  'web/_headers',
   'web/index.html',
   'web/offline.html',
   'web/manifest.json',
@@ -49,7 +51,7 @@ test('standalone file is self-contained', async () => {
   assert.ok(!html.includes('script src='), 'no external scripts');
   assert.ok(html.includes('window.ZOF_CC_CONFIG'));
   assert.ok(html.includes('window.ZOF_HELP_ARTICLES'));
-  assert.ok(html.includes('gate.classList.add'));
+  assert.ok(!html.includes('serviceWorker.register'));
   assert.ok(html.includes('id="helpPanel"'));
   assert.ok(html.includes('id="briefBtn"'));
   assert.ok(!html.includes('id="gate"'));

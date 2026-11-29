@@ -17,7 +17,7 @@
     "api": "node api/index.mjs",
     "build:standalone": "node scripts/build-standalone.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check web/js/app.js && node --check scripts/serve.mjs && node --check scripts/build-standalone.mjs && node --check api/index.mjs && node --check api/server.mjs && node --check api/security.mjs && node --check api/store.mjs && node --check api/ai.mjs && npm test",
+    "check": "node --check web/js/app.js && node --check scripts/serve.mjs && node --check scripts/build-standalone.mjs && node --check api/index.mjs && node --check api/server.mjs && node --check api/security.mjs && node --check api/store.mjs && node --check api/ai.mjs && node --check functions/_middleware.js && npm test",
     "ci": "npm run check"
   }
 }

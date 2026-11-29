@@ -83,32 +83,6 @@
     }, 3200);
   }
 
-  /* ---------- reviewer demo login gate ---------- */
-  var gate = $('#gate');
-  var params = new URLSearchParams(location.search);
-  if (!gate) {
-    params = new URLSearchParams('demo=1');
-  } else {
-    if (params.has('demo')) sessionStorage.setItem('zofcc-auth', '1');
-    if (sessionStorage.getItem('zofcc-auth') === '1') gate.classList.add('hide');
-    var gateForm = $('#gateForm');
-    if (gateForm) {
-      gateForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var email = $('#email').value.trim();
-        var pass = $('#pass').value;
-        if (email && pass === 'zof-demo') {
-          sessionStorage.setItem('zofcc-auth', '1');
-          gate.classList.add('hide');
-          toast('Welcome, reviewer. Demo workspace loaded.', 'ok');
-        } else {
-          $('#gateErr').classList.add('show');
-          $('#pass').focus();
-        }
-      });
-    }
-  }
-
   /* ---------- connectivity ---------- */
   var offlineBanner = $('#offlineBanner');
   var onlineBanner = $('#onlineBanner');
@@ -131,12 +105,6 @@
   });
   netState();
 
-  /* ---------- service worker + install ---------- */
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
-    });
-  }
   var installBtn = $('#installBtn');
   var deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
