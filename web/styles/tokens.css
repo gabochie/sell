@@ -1,0 +1,21 @@
+:root {
+  --bg: #0B1220;
+  --panel: #111B2E;
+  --panel2: #17243A;
+  --border: #26354D;
+  --text: #EAF0F8;
+  --muted: #A8B5C8;
+  --muted2: #8593A9;
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent2: #0F766E;
+  --good: #22C55E;
+  --warn: #F59E0B;
+  --danger: #F87171;
+  --on-accent: #FFFFFF;
+  --ring: #60A5FA;
+  --radius: 12px;
+  --sidebar: 240px;
+  --top: 58px;
+  --shadow: 0 10px 30px rgba(2, 6, 23, .45);
+}

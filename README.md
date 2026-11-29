@@ -1,0 +1,111 @@
+# Zof Command Center — MVP
+
+A single-operator Sales Engineer command center for humans and agents. This is the MVP shell and design foundation; the full build order is in [`docs/roadmap.md`](docs/roadmap.md) and the build brief in [`docs/master-prompt.md`](docs/master-prompt.md).
+
+## Project structure
+
+```
+.
+├── web/                      deployable frontend (served as site root)
+│   ├── index.html            command center shell
+│   ├── offline.html          service-worker fallback
+│   ├── manifest.json         PWA manifest
+│   ├── sw.js                 service worker
+│   ├── styles/
+│   │   ├── tokens.css        trust palette and design tokens
+│   │   └── app.css           layout and component styles
+│   ├── js/app.js             interactions, demo gate, agent fleet state
+│   └── icons/                brand icons
+├── open-me.html              single-file copy you can double-click
+├── scripts/serve.mjs         zero-dependency local/static server
+├── api/                      scoped API, sessions, rate limiting, audit trail
+├── db/                       dialect-neutral schema and migration
+├── config/                   dev / staging / prod config shapes
+├── .env.example              environment variable template
+├── tests/                    automated structure, design, smoke and API tests
+├── .github/workflows/        CI and deploy pipelines
+└── docs/                     role research, brief, roadmap, source scrape
+```
+
+## Run locally
+
+```bash
+npm start
+```
+
+Easiest: double-click `open-me.html` — it opens the full dashboard in your browser with no server, no password, and no setup.
+
+The served version is at `http://localhost:4173/?demo=1`; plain `http://localhost:4173` shows the reviewer gate (password `zof-demo`). Start the scoped API separately with `npm run api` (HTTP `8787`); it exposes `/api/health`, `/api/sessions`, `/api/accounts`, `/api/agent-tasks`, `/api/suppressions`, `/api/audit`, and `/api/metrics`. No dependencies need installing; everything uses only Node.js built-ins.
+
+## Automated checks
+
+```bash
+npm run check
+```
+
+This runs, in order:
+
+1. `node --check` on the browser script, static server, and all API modules.
+2. `tests/structure.test.mjs` — required files and folders exist.
+3. `tests/design.test.mjs` — trust palette tokens are present, legacy neon colors are absent, stylesheet order is correct, manifest and icons use the navy brand.
+4. `tests/smoke.test.mjs` — every route returns 200 with expected content, missing routes return 404, and path traversal is rejected.
+5. `tests/api.test.mjs` — sessions, rate limiting, tenant scoping, dedupe, suppression, idempotency, agent approval, audit actors, and metrics denominators.
+
+## CI/CD
+
+- **CI** (`.github/workflows/ci.yml`) runs `npm run check` on every push and pull request to `main`, and on manual dispatch.
+- **Deploy** (`.github/workflows/deploy.yml`) re-runs the full checks, then syncs `web/` to the server on a `v*` tag or manual dispatch. It never deploys a failing build.
+
+Required repository secrets for deploy:
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_HOST` | Hostname of the server |
+| `DEPLOY_USER` | SSH user with write access to the web root |
+| `DEPLOY_PATH` | absolute path to the directory served at `sell.gabochie.com` |
+| `DEPLOY_KEY` | private SSH key for that user |
+| `RELOAD_COMMAND` | command to reload the web server after sync |
+
+Promotion path: MVP is served at `sell.gabochie.com`; after validation, the same code moves to `app.sell.gabochie.com` and public marketing pages take the root domain. Demo URLs derive from `location.host`, so no code change is needed for that move.
+
+## Publish to GitHub
+
+The project is already pointed at `gabochie/sell` on branch `main`.
+
+1. On GitHub, create an empty repository named `sell` under `gabochie`. Do not add a README, license, or `.gitignore`.
+2. In `/public/zof`, run:
+
+```bash
+git add .
+git commit -m "Build Zof command center MVP foundation"
+git push -u origin main
+```
+
+3. After the push, add the deploy secrets listed above in the repository settings, then tag a release with `v0.1.0` to trigger deployment.
+
+## Color scheme and rationale
+
+The palette is built for **trust and clarity**, not decoration: deep navy for authority and stability, a restrained corporate blue as the primary action color, teal as a calm secondary, and semantic green/amber/red for status.
+
+| Token | Hex | Use | Contrast on panel |
+|---|---|---|---|
+| `--bg` | `#0B1220` | page background | — |
+| `--panel` | `#111B2E` | cards and surfaces | — |
+| `--accent` | `#2563EB` | primary actions, links, active state | 5.17:1 with white |
+| `--accent2` | `#0F766E` | secondary emphasis | — |
+| `--good` | `#22C55E` | success, healthy agents | 7.55:1 |
+| `--warn` | `#F59E0B` | caution, at-risk deals | 8.01:1 |
+| `--danger` | `#F87171` | errors, opt-outs, kill switch | 6.22:1 |
+| `--text` | `#EAF0F8` | primary text | 16.33:1 |
+| `--muted` | `#A8B5C8` | secondary text | 8.29:1 |
+
+Blue is the dominant hue because it is consistently associated with reliability and professionalism in enterprise and financial interfaces. All text/background pairs above meet or exceed WCAG AA; most meet AAA. Neon gradients were removed — the previous cyan/purple prototype read as playful rather than trustworthy.
+
+## MVP scope
+
+- Command center shell with dashboard, pipeline board, agent activity, evidence and outreach surfaces.
+- Host-aware demo links with optional `window.ZOF_CC_CONFIG.appHost` override.
+- Offline fallback and installable PWA manifest.
+- Automated quality gates and safe static deployment.
+
+A scoped, JSON-backed API foundation is in place; Postgres migration, MCP tool bindings, and public marketing pages remain in later roadmap phases.

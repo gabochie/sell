@@ -1,0 +1,10 @@
+{
+  "port": 8787,
+  "tenant_id": "prod",
+  "data_file": "data/store.prod.json",
+  "log_file": "data/events.prod.log",
+  "rate_limit": {
+    "max": 3,
+    "window_ms": 900000
+  }
+}

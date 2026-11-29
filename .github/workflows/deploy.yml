@@ -1,0 +1,45 @@
+name: Deploy
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify before deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run checks
+        run: npm run check
+
+  deploy:
+    name: Sync to sell.gabochie.com
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install deploy key
+        run: |
+          mkdir -p ~/.ssh
+          install -m 600 /dev/null ~/.ssh/id_ed25519
+          printf '%s\n' '${{ secrets.DEPLOY_KEY }}' > ~/.ssh/id_ed25519
+          ssh-keyscan -H '${{ secrets.DEPLOY_HOST }}' >> ~/.ssh/known_hosts
+
+      - name: Sync web assets
+        run: rsync -avz --delete -e ssh web/ '${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/'
+
+      - name: Reload web server
+        run: ssh '${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}' '${{ secrets.RELOAD_COMMAND }}'

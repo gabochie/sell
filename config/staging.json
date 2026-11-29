@@ -1,0 +1,10 @@
+{
+  "port": 8787,
+  "tenant_id": "staging",
+  "data_file": "data/store.staging.json",
+  "log_file": "data/events.staging.log",
+  "rate_limit": {
+    "max": 5,
+    "window_ms": 900000
+  }
+}

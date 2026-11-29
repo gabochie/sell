@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0B1220" />
+<meta name="description" content="Zof Command Center — the Sales Engineer operating system for winning deals with working software." />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<title>Zof Command Center</title>
+<link rel="stylesheet" href="./styles/tokens.css" />
+<link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- connectivity banners -->
+<div class="banner offline" id="offlineBanner" role="status">⚠ You're offline — showing cached data. Agent runs are queued.</div>
+<div class="banner online" id="onlineBanner" role="status">✓ Back online — queued runs resumed.</div>
+
+<!-- reviewer demo login gate -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="box">
+    <span class="brand">ZOF COMMAND CENTER</span>
+    <p id="gateTitle">Sales Engineer workspace — reviewer demo access.</p>
+    <form id="gateForm" novalidate>
+      <div class="field">
+        <label for="email">Work email</label>
+        <input id="email" type="email" autocomplete="username" placeholder="you@company.com" value="reviewer@zof.com" />
+      </div>
+      <div class="field">
+        <label for="pass">Access code</label>
+        <input id="pass" type="password" autocomplete="current-password" placeholder="••••••••" value="zof-demo" />
+      </div>
+      <div class="err-msg" id="gateErr" role="alert">Invalid access code. Try the reviewer code below.</div>
+      <button class="btn" type="submit">Enter command center</button>
+    </form>
+    <div class="hint">Reviewer credentials pre-filled: <code>reviewer@zof.com</code> / <code>zof-demo</code></div>
+  </div>
+</div>
+
+<!-- top bar -->
+<header class="top">
+  <span class="brand">ZOF COMMAND CENTER</span>
+  <div class="search">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="search" type="search" placeholder="Search accounts, contacts, demos, agents…" aria-label="Search workspace" />
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost" id="installBtn" hidden>Install app</button>
+    <button class="icon-btn" id="notifBtn" aria-label="Notifications, 2 unread" aria-haspopup="dialog" aria-expanded="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span class="dot-badge" id="notifBadge">2</span>
+    </button>
+    <button class="avatar" id="avatarBtn" aria-label="Account menu">SE</button>
+  </div>
+</header>
+
+<!-- sidebar -->
+<nav class="side" aria-label="Primary">
+  <div class="section">Workspace</div>
+  <a href="#" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
+  <a href="#"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
+  <a href="#"><span class="ico" aria-hidden="true">◆</span>Meeting Prep</a>
+  <div class="section">Agents</div>
+  <a href="#"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
+  <a href="#"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
+  <a href="#"><span class="ico" aria-hidden="true">▶</span>Demo Builder</a>
+  <a href="#"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
+  <div class="section">Insights</div>
+  <a href="#"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
+  <a href="#"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
+</nav>
+
+<!-- main -->
+<main class="main" id="main">
+  <div class="page-head">
+    <div>
+      <h1>Pipeline</h1>
+      <p>Win deals with working software · Accra</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost sm" id="emptyToggle">Toggle empty state</button>
+      <button class="btn sm" id="newDemoBtn">+ Demo</button>
+    </div>
+  </div>
+
+  <!-- onboarding empty state -->
+  <section class="empty" id="emptyState" aria-live="polite">
+    <h2>No accounts yet</h2>
+    <p>Seed a real prospect to let the Research and Enrichment agents build your first account brief, then generate a demo to prove value.</p>
+    <div class="actions">
+      <button class="btn" id="seedBtn">Seed demo pipeline</button>
+      <button class="btn ghost" id="addAcctBtn">+ Add account</button>
+    </div>
+  </section>
+
+  <div id="dashboard">
+    <!-- KPIs -->
+    <section class="kpi" aria-label="Key metrics">
+      <div class="card">
+        <h3>Pipeline Value</h3>
+        <div class="v">$184k</div>
+        <div class="d">↑ 12% vs last week</div>
+        <svg class="spark" width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,20 15,18 30,19 45,14 60,15 75,10 90,11 105,6 120,4" fill="none" stroke="#22C55E" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>Demos Shipped</h3>
+        <div class="v">12</div>
+        <div class="d">3 this week</div>
+        <svg class="spark" width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,22 20,20 40,18 60,18 80,12 100,9 120,6" fill="none" stroke="#2563EB" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>POCs Live</h3>
+        <div class="v">4</div>
+        <div class="d">1 deploying</div>
+        <svg class="spark" width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,18 20,18 40,14 60,14 80,10 100,10 120,8" fill="none" stroke="#0F766E" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>Agent Time Saved <span class="info" tabindex="0" role="img" aria-label="Measured against a manual baseline of 45 minutes per account cycle">i</span></h3>
+        <div class="v">38h</div>
+        <div class="d flat">$0.25 / cycle · vs 45m manual</div>
+        <svg class="spark" width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,24 20,20 40,17 60,14 80,11 100,8 120,5" fill="none" stroke="#F59E0B" stroke-width="2"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- board + agent activity -->
+    <div class="grid">
+      <section class="card" aria-label="Pipeline board">
+        <h2>Pipeline Board <span class="sub">14 deals · 6 stages</span></h2>
+        <div class="board-wrap">
+          <div class="board">
+            <div class="col"><h3>Research <span class="n">2</span></h3>
+              <button class="deal" data-deal="Acme Logistics"><div class="row"><span class="co">Acme Logistics</span><span class="val">$24k</span></div><div class="meta">ICP 82 · SaaS logistics</div><span class="tag view">researching</span></button>
+              <button class="deal" data-deal="BluePeak Health"><div class="row"><span class="co">BluePeak Health</span><span class="val">$40k</span></div><div class="meta">ICP 74 · healthtech</div></button>
+            </div>
+            <div class="col"><h3>Enriched <span class="n">1</span></h3>
+              <button class="deal" data-deal="Nimbus Retail"><div class="row"><span class="co">Nimbus Retail</span><span class="val">$18k</span></div><div class="meta">3 contacts · CFO, CTO</div></button>
+            </div>
+            <div class="col"><h3>Demo <span class="n">1</span></h3>
+              <button class="deal" data-deal="Cobalt Bank"><div class="row"><span class="co">Cobalt Bank</span><span class="val">$60k</span></div><div class="meta">demo v2 live</div><span class="tag hot">viewed 4×</span></button>
+            </div>
+            <div class="col"><h3>POC <span class="n">1</span></h3>
+              <button class="deal" data-deal="Vertex Energy"><div class="row"><span class="co">Vertex Energy</span><span class="val">$32k</span></div><div class="meta">live preview</div><span class="tag live">healthy</span></button>
+            </div>
+            <div class="col"><h3>Proposal <span class="n">1</span></h3>
+              <button class="deal" data-deal="Orbit Foods"><div class="row"><span class="co">Orbit Foods</span><span class="val">$10k</span></div><div class="meta">sent 2d ago</div></button>
+            </div>
+            <div class="col"><h3>Closed <span class="n">1</span></h3>
+              <button class="deal" data-deal="Atlas Mfg"><div class="row"><span class="co">Atlas Mfg</span><span class="val">$28k</span></div><div class="meta">won · ARR</div><span class="tag live">won</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Agent activity">
+        <h2>Agent Activity <button class="btn ghost sm" id="auditBtn">Audit log</button></h2>
+        <div class="agent" data-agent="Research">
+          <span class="dot run" aria-hidden="true"></span>
+          <div class="body"><div class="name">Research Agent</div><div class="st">Acme Logistics brief · running</div></div>
+          <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel research run"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Retry research run" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
+        </div>
+        <div class="agent" data-agent="Enrichment">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="body"><div class="name">Enrichment</div><div class="st">Nimbus Retail · 5 contacts added</div></div>
+          <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel enrichment" disabled><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Re-run enrichment"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
+        </div>
+        <div class="agent" data-agent="Follow-up">
+          <span class="dot run" aria-hidden="true"></span>
+          <div class="body"><div class="name">Follow-up Agent</div><div class="st">Drafting Cobalt Bank reply…</div></div>
+          <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel follow-up draft"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Retry follow-up draft" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
+        </div>
+        <div class="agent" data-agent="Demo Builder">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="body"><div class="name">Demo Builder</div><div class="st">Vertex POC deployed · healthy</div></div>
+          <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel deployment" disabled><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Redeploy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- lower grid -->
+    <div class="grid3">
+      <section class="card" aria-label="Top demos">
+        <h2>Top Demos by Engagement</h2>
+        <button class="demo" data-demo="Cobalt Bank" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Cobalt Bank · v2</div>
+          <div class="url" data-demo-url="/d/cobalt-v2">/d/cobalt-v2</div>
+          <div class="bar"><div style="width:78%"></div></div>
+          <div class="meta">4 views · 12m40s avg · 3 clicks</div>
+        </button>
+        <button class="demo" data-demo="Vertex Energy" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Vertex Energy · POC</div>
+          <div class="url" data-demo-url="/p/vertex">/p/vertex</div>
+          <div class="bar"><div style="width:54%"></div></div>
+          <div class="meta">2 views · 6m10s</div>
+        </button>
+      </section>
+      <section class="card" aria-label="Next actions">
+        <h2>Next Actions</h2>
+        <div class="list">
+          <div><span>•</span><span>Call Cobalt Bank CTO — today 14:00</span></div>
+          <div><span>•</span><span>Review Acme brief — agent done</span></div>
+          <div><span>•</span><span>Send Orbit proposal follow-up</span></div>
+          <div><span>•</span><span>Deploy Nimbus demo v1</span></div>
+        </div>
+      </section>
+      <section class="card" aria-label="Cost and latency">
+        <h2>Cost &amp; Latency (p95)</h2>
+        <div class="list">
+          <div><span class="muted">Research</span><span style="margin-left:auto">18s · $0.04</span></div>
+          <div><span class="muted">Enrichment</span><span style="margin-left:auto">9s · $0.02</span></div>
+          <div><span class="muted">Demo gen</span><span style="margin-left:auto">42s · $0.18</span></div>
+          <div><span class="muted">Follow-up</span><span style="margin-left:auto">6s · $0.01</span></div>
+          <div class="ok" style="margin-top:6px">Cycle total $0.25 &lt; $0.50 ✓</div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- mobile tab bar -->
+<nav class="tabbar" aria-label="Primary mobile">
+  <a href="#" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
+  <a href="#"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
+  <a href="#"><span class="ico" aria-hidden="true">▶</span>Demos</a>
+  <a href="#"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
+  <a href="#"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
+</nav>
+
+<!-- scrim -->
+<div class="scrim" id="scrim"></div>
+
+<!-- notifications panel -->
+<aside class="panel" id="notifPanel" role="dialog" aria-modal="true" aria-labelledby="notifTitle" aria-hidden="true">
+  <header><h2 id="notifTitle">Notifications</h2><button class="mini" data-close aria-label="Close notifications">✕</button></header>
+  <div class="body">
+    <div class="notif"><span class="ico hot" aria-hidden="true">🔥</span><div><div class="t">Cobalt Bank viewed demo 4×</div><div class="s">Hot signal · 12 min ago · act now</div></div></div>
+    <div class="notif"><span class="ico ok" aria-hidden="true">✓</span><div><div class="t">Vertex POC deployed</div><div class="s">Live preview healthy · 1h ago</div></div></div>
+    <div class="notif"><span class="ico info" aria-hidden="true">✦</span><div><div class="t">Acme brief ready</div><div class="s">Research agent completed · 2h ago</div></div></div>
+    <div class="notif"><span class="ico info" aria-hidden="true">↻</span><div><div class="t">Follow-up queued</div><div class="s">Nimbus Retail · scheduled 09:00</div></div></div>
+  </div>
+</aside>
+
+<!-- audit log panel -->
+<aside class="panel" id="auditPanel" role="dialog" aria-modal="true" aria-labelledby="auditTitle" aria-hidden="true">
+  <header><h2 id="auditTitle">Agent audit log</h2><button class="mini" data-close aria-label="Close audit log">✕</button></header>
+  <div class="body" id="auditBody">
+    <div class="log"><div class="t">10:42</div><div class="a">Research Agent · Acme Logistics</div><div class="d">Fetched domain, stack, 3 news items. Fit score 82. $0.04 · 12s</div></div>
+    <div class="log"><div class="t">10:40</div><div class="a">Enrichment · Nimbus Retail</div><div class="d">Matched CFO, CTO, VP Ops. Verified emails. $0.02 · 9s</div></div>
+    <div class="log"><div class="t">10:31</div><div class="a">Demo Builder · Vertex Energy</div><div class="d">Injected branding, deployed preview, smoke test passed. $0.18 · 42s</div></div>
+    <div class="log"><div class="t">10:12</div><div class="a">Follow-up Agent · Cobalt Bank</div><div class="d">Drafted reply from call notes. Awaiting human approval. $0.01 · 6s</div></div>
+  </div>
+</aside>
+
+<!-- demo viewer modal -->
+<div class="modal" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+  <div class="box">
+    <header><h2 id="demoTitle">Demo preview</h2><button class="mini" data-close aria-label="Close demo preview">✕</button></header>
+    <div class="body">
+      <div class="preview-frame">
+        <div class="prospect" id="demoProspect">Prospect</div>
+        <h3 id="demoHeadline">A demo built for your stack</h3>
+        <div class="fake-line"></div><div class="fake-line"></div><div class="fake-line s"></div>
+      </div>
+      <div class="kv">
+        <span class="k">URL</span><span class="v" id="demoUrl" data-demo-url="/d/demo" style="font-family:ui-monospace,monospace;color:var(--accent)">/d/demo</span>
+        <span class="k">Branding</span><span class="v">Prospect logo + palette injected</span>
+        <span class="k">Access</span><span class="v">Password-protected · expires in 14 days</span>
+        <span class="k">Engagement</span><span class="v">4 views · 12m40s avg · 3 CTA clicks</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn" id="copyLink">Copy link</button>
+        <button class="btn ghost" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script src="./js/app.js"></script>
+</body>
+</html>

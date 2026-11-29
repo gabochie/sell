@@ -1,0 +1,16 @@
+{
+  "name": "Zof Command Center",
+  "short_name": "ZofCC",
+  "description": "Sales Engineer operating system: pipeline, research/enrichment agents, demo/POC builder, follow-up.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

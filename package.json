@@ -1,0 +1,22 @@
+{
+  "name": "zof-command-center",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gabochie/sell.git"
+  },
+  "description": "Sales Engineer command center MVP — single-operator human + agent operating surface.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "api": "node api/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check web/js/app.js && node --check scripts/serve.mjs && node --check api/index.mjs && node --check api/server.mjs && node --check api/security.mjs && node --check api/store.mjs && npm test",
+    "ci": "npm run check"
+  }
+}
