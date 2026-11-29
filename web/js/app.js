@@ -59,12 +59,26 @@
     $$('.demo-chip, .demo-note').forEach(function (el) { el.hidden = !prefs.labels; });
   }
   applyPrefs();
-  function setView(name, updateHash) {
+  var defaultSidebarNav = {
+    pipeline: 'nav-pipeline',
+    accounts: 'nav-accounts',
+    demos: 'nav-demos',
+    followup: 'nav-followup',
+    metrics: 'nav-metrics',
+    settings: 'nav-settings'
+  };
+  var activeSidebarNav = defaultSidebarNav.pipeline;
+  function setView(name, updateHash, sidebarNavId) {
     if (!viewMeta[name]) name = 'pipeline';
     $$('.view').forEach(function (view) {
       view.hidden = view.getAttribute('data-view') !== name;
     });
-    $$('[data-tab]').forEach(function (link) {
+    activeSidebarNav = sidebarNavId || defaultSidebarNav[name] || activeSidebarNav;
+    $$('.side [data-nav-id]').forEach(function (link) {
+      if (link.getAttribute('data-nav-id') === activeSidebarNav) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    $$('.tabbar [data-tab]').forEach(function (link) {
       if (link.getAttribute('data-tab') === name) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
@@ -94,7 +108,8 @@
   $$('[data-tab]').forEach(function (link) {
     link.addEventListener('click', function (e) {
       e.preventDefault();
-      setView(this.getAttribute('data-tab'), true);
+      var navId = this.closest('.side') ? this.getAttribute('data-nav-id') : null;
+      setView(this.getAttribute('data-tab'), true, navId);
       var jump = this.getAttribute('data-agent-jump');
       if (jump) focusAgent(jump);
     });
