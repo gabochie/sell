@@ -267,3 +267,34 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
   .page-head{margin-bottom:14px}
   .main{padding:14px}
 }
+.top-actions{position:relative}
+.user-menu{position:absolute;right:0;top:46px;width:220px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:8px;z-index:60}
+.user-menu[hidden]{display:none}
+.user-meta{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.user-meta strong{font-size:12.5px}
+.user-meta span{font-size:10.5px;color:var(--muted)}
+.user-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:9px 10px;border-radius:8px;font-size:12.5px}
+.user-menu button:hover{background:var(--panel2);color:var(--accent)}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.setting{border:1px solid var(--border);border-radius:12px;background:var(--panel2);padding:14px}
+.setting h3{font-size:12px;font-weight:700;margin-bottom:8px}
+.setting p{font-size:11.5px;color:var(--muted);line-height:1.55;margin:8px 0}
+.setting .btn{margin-top:12px}
+.guard{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.guard:last-of-type{border-bottom:0}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;font-size:12px;cursor:pointer}
+.switch-row input{position:absolute;opacity:0;width:1px;height:1px}
+.switch{width:34px;height:20px;border-radius:10px;background:var(--border);position:relative;transition:background .15s;flex-shrink:0}
+.switch:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--text);top:3px;left:3px;transition:transform .15s}
+.switch-row input:checked + .switch{background:var(--accent)}
+.switch-row input:checked + .switch:after{transform:translateX(14px);background:#fff}
+.switch-row input:focus-visible + .switch{outline:3px solid var(--ring);outline-offset:2px}
+.agent.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,100%{background:transparent}30%{background:rgba(37,99,235,.16)}}
+body.compact .main{padding:12px}
+body.compact .card{padding:11px}
+body.compact .table td{padding:7px 10px}
+@media (max-width:768px){
+  .settings-grid{grid-template-columns:1fr}
+  .user-menu{right:8px}
+}

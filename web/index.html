@@ -33,7 +33,12 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       <span class="dot-badge" id="notifBadge">2</span>
     </button>
-    <button class="avatar" id="avatarBtn" aria-label="Account menu">SE</button>
+    <button class="avatar" id="avatarBtn" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">SE</button>
+    <div class="user-menu" id="userMenu" role="menu" aria-label="Account menu" hidden>
+      <div class="user-meta"><strong>Reviewer</strong><span>Sales Engineering · Accra</span></div>
+      <button type="button" id="userSettingsBtn" role="menuitem">Settings</button>
+      <button type="button" id="logoutBtn" role="menuitem">Sign out</button>
+    </div>
   </div>
 </header>
 
@@ -44,13 +49,14 @@
   <a href="#view-accounts" data-tab="accounts"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
   <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">◆</span>Demos &amp; POCs</a>
   <div class="section">Agents</div>
-  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
-  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
+  <a href="#dashboard" data-tab="pipeline" data-agent-jump="Research"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
+  <a href="#dashboard" data-tab="pipeline" data-agent-jump="Enrichment"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
   <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">▶</span>Demo Builder</a>
   <a href="#view-followup" data-tab="followup"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
   <div class="section">Insights</div>
   <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
-  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">⚙</span>Quality Metrics</a>
+  <div class="section">Account</div>
+  <a href="#view-settings" data-tab="settings"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
 </nav>
 
 <!-- main -->
@@ -143,7 +149,7 @@
       </section>
 
       <section class="card" aria-label="Agent activity">
-        <h2>Agent Activity <span class="sub">simulated runs</span> <button class="btn ghost sm" id="auditBtn">Audit log</button></h2>
+        <h2>Agent Activity <span class="sub demo-note">simulated runs</span> <button class="btn ghost sm" id="auditBtn">Audit log</button></h2>
         <div class="agent" data-agent="Research">
           <span class="dot run" aria-hidden="true"></span>
           <div class="body"><div class="name">Research Agent</div><div class="st">Acme Logistics brief · running</div></div>
@@ -278,7 +284,45 @@
         <div class="card"><h3>Demo conversion</h3><div class="v">41%</div><div class="d">14 of 34 demos advanced in 14d</div></div>
         <div class="card"><h3>Agent approval rate</h3><div class="v">83%</div><div class="d">10 of 12 drafts approved by humans</div></div>
       </div>
-      <div class="note">Sample dataset for review. Activity counts are not outcomes; every percentage shows its denominator so a small sample cannot look like proof.</div>
+      <div class="note demo-note">Sample dataset for review. Activity counts are not outcomes; every percentage shows its denominator so a small sample cannot look like proof.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-settings" data-view="settings" hidden>
+    <section class="card">
+      <h2>Settings <span class="sub">workspace preferences and access</span></h2>
+      <div class="settings-grid">
+        <section class="setting">
+          <h3>Access &amp; security</h3>
+          <p>This workspace is protected at the Cloudflare edge with an 8-hour signed session.</p>
+          <div class="kv">
+            <span class="k">Session</span><span class="v">Active · verified at edge</span>
+            <span class="k">Method</span><span class="v">Cloudflare access code</span>
+          </div>
+          <button class="btn danger" type="button" id="settingsLogoutBtn">Sign out</button>
+        </section>
+        <section class="setting">
+          <h3>Display</h3>
+          <label class="switch-row" for="compactToggle"><span>Compact density</span><input id="compactToggle" type="checkbox" /><span class="switch" aria-hidden="true"></span></label>
+          <label class="switch-row" for="labelToggle"><span>Show demo labels</span><input id="labelToggle" type="checkbox" checked /><span class="switch" aria-hidden="true"></span></label>
+          <p>Preferences are saved in this browser only.</p>
+        </section>
+        <section class="setting">
+          <h3>Safety guardrails</h3>
+          <div class="guard"><span>Human approval</span><span class="tag live">enforced</span></div>
+          <div class="guard"><span>Dry-run agents</span><span class="tag live">enforced</span></div>
+          <div class="guard"><span>Suppression checks</span><span class="tag live">enforced</span></div>
+          <p>These controls are enforced by the API and cannot be disabled from the UI.</p>
+        </section>
+        <section class="setting demo-note">
+          <h3>Data source</h3>
+          <p>This review build uses sample data. No messages are sent and no live model is called.</p>
+          <div class="kv">
+            <span class="k">Provider</span><span class="v">fixture</span>
+            <span class="k">API</span><span class="v">local only</span>
+          </div>
+        </section>
+      </div>
     </section>
   </div>
 </main>

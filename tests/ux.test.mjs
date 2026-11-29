@@ -7,6 +7,7 @@ const css = await readFile(new URL('../web/styles/app.css', import.meta.url), 'u
 const script = await readFile(new URL('../web/js/app.js', import.meta.url), 'utf8');
 const middleware = await readFile(new URL('../functions/_middleware.js', import.meta.url), 'utf8');
 const headers = await readFile(new URL('../_headers', import.meta.url), 'utf8');
+const help = await readFile(new URL('../web/help.json', import.meta.url), 'utf8');
 
 test('security headers are served from the Pages root and edge responses', () => {
   assert.match(headers, /Content-Security-Policy:/);
@@ -44,4 +45,20 @@ test('sample data is labeled as demo in the shell and briefs', () => {
   assert.match(html, /Sample workspace · no external sends/);
   assert.match(html, /Sample dataset for review/);
   assert.match(script, /sample source ↗/);
+});
+
+test('settings and sign out are reachable from the shell', () => {
+  assert.match(html, /id="view-settings" data-view="settings"/);
+  assert.match(html, /id="userSettingsBtn"/);
+  assert.match(html, /id="logoutBtn"/);
+  assert.match(html, /id="settingsLogoutBtn"/);
+  assert.match(script, /window\.location\.assign\('\/logout'\)/);
+  assert.match(script, /data-agent-jump/);
+  assert.doesNotMatch(html, /Quality Metrics/);
+});
+
+test('help documentation matches the shipped product', () => {
+  assert.match(help, /Settings and sign out/);
+  assert.doesNotMatch(help, /\?demo=1|zof-demo/i);
+  assert.doesNotMatch(help, /service worker/i);
 });

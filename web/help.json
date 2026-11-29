@@ -3,7 +3,7 @@
     "id": "welcome",
     "title": "Start here: what this tool is",
     "tags": "overview mvp command center",
-    "body": "A single-operator surface for one Sales Engineer. It tracks pipeline, demos, evidence, and agent runs. Sample data is visible with ?demo=1; the served version otherwise requires the reviewer password zof-demo."
+    "body": "A single-operator surface for one Sales Engineer. It tracks pipeline, accounts, demos, follow-up, metrics, and settings. Production access is enforced at the Cloudflare edge; the visible workspace uses clearly labeled sample data and never sends messages."
   },
   {
     "id": "metrics",
@@ -43,14 +43,20 @@
   },
   {
     "id": "offline",
-    "title": "Offline mode and install",
-    "tags": "offline pwa install service worker",
-    "body": "The shell caches locally and shows an offline fallback. Agent runs are queued conceptually while offline; no generation happens until a connection and approval path are available."
+    "title": "Connectivity behavior",
+    "tags": "offline connectivity network queue",
+    "body": "The app shows a banner when the browser loses connectivity. Agent runs are simulated locally and never send messages; no offline cache stores the private shell."
   },
   {
     "id": "api",
     "title": "API and automation",
     "tags": "api mcp developer automation",
     "body": "The scoped API runs on port 8787 with npm run api. It exposes health, sessions, accounts, evidence, briefs, agent tasks, suppressions, audit, metrics, and help. Every UI action is intended to have API parity."
+  },
+  {
+    "id": "settings",
+    "title": "Settings and sign out",
+    "tags": "settings logout sign out session preferences access",
+    "body": "Open Settings from the sidebar or the avatar menu to manage display preferences and view enforced safety controls. Sign out clears the Cloudflare edge session cookie immediately; you must enter the access code again to return."
   }
 ]

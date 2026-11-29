@@ -33,7 +33,8 @@
     accounts: ['Accounts', 'Sourced records with dedupe and suppression'],
     demos: ['Demo & POC studio', 'Result-first previews with approval gates'],
     followup: ['Follow-up', 'Draft → approved → sent, never autonomous'],
-    metrics: ['Metrics', 'Outcomes with visible denominators']
+    metrics: ['Metrics', 'Outcomes with visible denominators'],
+    settings: ['Settings', 'Workspace preferences and access control']
   };
   var searchTerm = '';
   function applySearch() {
@@ -44,6 +45,20 @@
       row.style.display = hit ? '' : 'none';
     });
   }
+  var prefs = { compact: false, labels: true };
+  try {
+    var stored = JSON.parse(localStorage.getItem('zofcc-prefs') || '{}');
+    if (typeof stored.compact === 'boolean') prefs.compact = stored.compact;
+    if (typeof stored.labels === 'boolean') prefs.labels = stored.labels;
+  } catch (e) {}
+  function savePrefs() {
+    try { localStorage.setItem('zofcc-prefs', JSON.stringify(prefs)); } catch (e) {}
+  }
+  function applyPrefs() {
+    document.body.classList.toggle('compact', prefs.compact);
+    $$('.demo-chip, .demo-note').forEach(function (el) { el.hidden = !prefs.labels; });
+  }
+  applyPrefs();
   function setView(name, updateHash) {
     if (!viewMeta[name]) name = 'pipeline';
     $$('.view').forEach(function (view) {
@@ -67,10 +82,21 @@
     applySearch();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
+  function focusAgent(name) {
+    var match = $$('.agent').filter(function (agent) { return agent.getAttribute('data-agent') === name; })[0];
+    if (!match) return;
+    match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    match.classList.remove('flash');
+    void match.offsetWidth;
+    match.classList.add('flash');
+    setTimeout(function () { match.classList.remove('flash'); }, 1300);
+  }
   $$('[data-tab]').forEach(function (link) {
     link.addEventListener('click', function (e) {
       e.preventDefault();
       setView(this.getAttribute('data-tab'), true);
+      var jump = this.getAttribute('data-agent-jump');
+      if (jump) focusAgent(jump);
     });
   });
   var initialHash = String(location.hash || '').replace('#', '');
@@ -255,6 +281,7 @@
   /* ---------- keyboard: esc + focus trap ---------- */
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      closeUserMenu();
       if (demoModal.classList.contains('show')) closeDemo();
       else if (openPanel) closePanels();
     }
@@ -468,10 +495,57 @@
     applySearch();
   });
 
-  /* ---------- avatar ---------- */
-  $('#avatarBtn').addEventListener('click', function () {
-    toast('Signed in as reviewer@zof.com · SE, Accra', 'ok');
+  /* ---------- account menu and settings ---------- */
+  var avatarBtn = $('#avatarBtn');
+  var userMenu = $('#userMenu');
+  function closeUserMenu() {
+    if (!userMenu || !avatarBtn) return;
+    userMenu.hidden = true;
+    avatarBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (avatarBtn && userMenu) {
+    avatarBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var opening = userMenu.hidden;
+      userMenu.hidden = !opening;
+      avatarBtn.setAttribute('aria-expanded', String(opening));
+    });
+    document.addEventListener('click', function (e) {
+      if (!userMenu.hidden && !userMenu.contains(e.target) && e.target !== avatarBtn) closeUserMenu();
+    });
+  }
+  var userSettingsBtn = $('#userSettingsBtn');
+  if (userSettingsBtn) {
+    userSettingsBtn.addEventListener('click', function () {
+      closeUserMenu();
+      setView('settings', true);
+    });
+  }
+  function signOut() { window.location.assign('/logout'); }
+  ['#logoutBtn', '#settingsLogoutBtn'].forEach(function (selector) {
+    var button = $(selector);
+    if (button) button.addEventListener('click', signOut);
   });
+  var compactToggle = $('#compactToggle');
+  if (compactToggle) {
+    compactToggle.checked = prefs.compact;
+    compactToggle.addEventListener('change', function () {
+      prefs.compact = this.checked;
+      savePrefs();
+      applyPrefs();
+      toast('Density preference saved.', 'ok');
+    });
+  }
+  var labelToggle = $('#labelToggle');
+  if (labelToggle) {
+    labelToggle.checked = prefs.labels;
+    labelToggle.addEventListener('change', function () {
+      prefs.labels = this.checked;
+      savePrefs();
+      applyPrefs();
+      toast('Demo label preference saved.', 'ok');
+    });
+  }
 
   /* ---------- host-aware demo links ---------- */
   $$('[data-demo-url]').forEach(function (el) {

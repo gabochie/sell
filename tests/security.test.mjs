@@ -52,6 +52,17 @@ test('edge auth rejects wrong passwords and tampered sessions', async () => {
   assert.equal(tampered.status, 401);
 });
 
+test('edge logout clears the session cookie and confirms sign out', async () => {
+  const out = await onRequest(context('/logout'));
+  assert.equal(out.status, 303);
+  assert.equal(out.headers.get('location'), '/login?logged_out=1');
+  assert.match(out.headers.get('set-cookie'), /zof_session=;/);
+  assert.match(out.headers.get('set-cookie'), /Max-Age=0/);
+
+  const page = await onRequest(context('/login?logged_out=1'));
+  assert.match(await page.text(), /You have been signed out/);
+});
+
 test('edge auth fails closed when configuration is missing', async () => {
   const missing = await onRequest(context('/', {}, { env: {} }));
   assert.equal(missing.status, 503);

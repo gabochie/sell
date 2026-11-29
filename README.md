@@ -45,7 +45,7 @@ Click **Help** (or press `?`) for searchable in-app documentation. Click **Gener
 
 ## Cloudflare Pages security
 
-Production access is enforced by `functions/_middleware.js` at the Cloudflare edge. Set `ACCESS_PASSWORD` and `SESSION_SECRET` in **Cloudflare → Workers & Pages → sell → Settings → Environment variables**; the site fails closed with HTTP 503 until both are present. Sessions are HMAC-SHA256 signed, `HttpOnly`, `Secure`, `SameSite=Lax`, and expire after 8 hours. There is no client-side bypass and no service-worker shell cache. root `_headers` adds `no-store`, a content security policy, `nosniff`, frame denial, and a strict referrer policy. For email-based SSO, Cloudflare Access can be layered in front of the same site.
+Production access is enforced by `functions/_middleware.js` at the Cloudflare edge. Set `ACCESS_PASSWORD` and `SESSION_SECRET` in **Cloudflare → Workers & Pages → sell → Settings → Environment variables**; the site fails closed with HTTP 503 until both are present. Sessions are HMAC-SHA256 signed, `HttpOnly`, `Secure`, `SameSite=Lax`, and expire after 8 hours. There is no client-side bypass and no service-worker shell cache. **Sign out** clears the edge session cookie via `/logout`; Settings is reachable from the sidebar and avatar menu. root `_headers` adds `no-store`, a content security policy, `nosniff`, frame denial, and a strict referrer policy. For email-based SSO, Cloudflare Access can be layered in front of the same site.
 
 ## Automated checks
 
@@ -62,7 +62,7 @@ This runs, in order:
 5. `tests/api.test.mjs` — sessions, rate limiting, tenant scoping, dedupe, suppression, idempotency, help articles, sourced brief generation, human approval, audit actors, and metrics denominators.
 6. `tests/security.test.mjs` — edge authentication, signed sessions, fail-closed configuration, no client-side bypass, and security headers.
 7. `tests/navigation.test.mjs` — five distinct views, hash links, tab targets, and no pipeline re-show bug.
-8. `tests/ux.test.mjs` — header delivery, inert dialogs, focus trapping, mobile help/toasts, history, search, and demo labels.
+8. `tests/ux.test.mjs` — header delivery, inert dialogs, focus trapping, mobile help/toasts, history, search, demo labels, settings, logout, and fresh help docs.
 
 ## CI/CD
 

@@ -12,7 +12,7 @@ const setViewMarker = "window.scrollTo({ top: 0, behavior: 'auto' });\n  }";
 const setViewSource = script.slice(setViewStart, script.indexOf(setViewMarker, setViewStart) + setViewMarker.length);
 
 test('primary navigation maps to five distinct views', () => {
-  assert.deepEqual(views, ['pipeline', 'accounts', 'demos', 'followup', 'metrics']);
+  assert.deepEqual(views, ['pipeline', 'accounts', 'demos', 'followup', 'metrics', 'settings']);
   for (const tab of tabs) assert.ok(views.includes(tab), 'unknown tab target: ' + tab);
   for (const name of ['accounts', 'demos', 'followup', 'metrics']) {
     assert.match(html, new RegExp('id="view-' + name + '"[^>]*hidden'));
@@ -44,8 +44,9 @@ test('setView shows only the selected view', () => {
     };
   }
 
-  const views = ['pipeline', 'accounts', 'demos', 'followup', 'metrics'].map((name) => element({ 'data-view': name }));
-  const tabs = ['pipeline', 'accounts', 'demos', 'followup', 'metrics'].map((name) => element({ 'data-tab': name }));
+  const names = ['pipeline', 'accounts', 'demos', 'followup', 'metrics', 'settings'];
+  const views = names.map((name) => element({ 'data-view': name }));
+  const tabs = names.map((name) => element({ 'data-tab': name }));
   const title = element();
   const subtitle = element();
   const empty = element();
@@ -72,7 +73,8 @@ test('setView shows only the selected view', () => {
       accounts: ['Accounts', ''],
       demos: ['Demo & POC studio', ''],
       followup: ['Follow-up', ''],
-      metrics: ['Metrics', '']
+      metrics: ['Metrics', ''],
+      settings: ['Settings', '']
     },
     function () {},
     { pushState() {}, replaceState() {} },
@@ -80,21 +82,25 @@ test('setView shows only the selected view', () => {
   );
 
   setView('accounts', false);
-  assert.deepEqual(views.map((view) => view.hidden), [true, false, true, true, true]);
+  assert.deepEqual(views.map((view) => view.hidden), [true, false, true, true, true, true]);
   assert.equal(title.textContent, 'Accounts');
 
   empty.classList.add('show');
   setView('metrics', false);
-  assert.deepEqual(views.map((view) => view.hidden), [true, true, true, true, false]);
+  assert.deepEqual(views.map((view) => view.hidden), [true, true, true, true, false, true]);
   assert.equal(empty.classList.contains('show'), false);
   assert.equal(dashboard.hidden, true);
 
+  setView('settings', false);
+  assert.deepEqual(views.map((view) => view.hidden), [true, true, true, true, true, false]);
+  assert.equal(title.textContent, 'Settings');
+
   setView('pipeline', false);
-  assert.deepEqual(views.map((view) => view.hidden), [false, true, true, true, true]);
+  assert.deepEqual(views.map((view) => view.hidden), [false, true, true, true, true, true]);
 });
 
 test('hash links address each view', () => {
-  for (const hash of ['#dashboard', '#view-accounts', '#view-demos', '#view-followup', '#view-metrics']) {
+  for (const hash of ['#dashboard', '#view-accounts', '#view-demos', '#view-followup', '#view-metrics', '#view-settings']) {
     assert.ok(html.includes('href="' + hash + '"'), 'missing hash link: ' + hash);
   }
 });

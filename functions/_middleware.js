@@ -58,14 +58,17 @@ async function hasValidSession(request, secret) {
   return constantEqual(parts[1], expected);
 }
 
-function loginPage(showError, configured) {
+function loginPage(showError, configured, signedOut) {
   const error = showError
     ? '<p class="error" role="alert">Incorrect access code. Try again.</p>'
+    : '';
+  const out = signedOut
+    ? '<p class="ok" role="status">You have been signed out. Session cleared.</p>'
     : '';
   const notice = configured
     ? ''
     : '<p class="error" role="alert">Access is not configured yet. Set ACCESS_PASSWORD and SESSION_SECRET in Cloudflare Pages.</p>';
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Zof Command Center — Access</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B1220;color:#EAF0F8;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px}.box{width:min(400px,100%);background:#111B2E;border:1px solid #24344f;border-radius:18px;padding:32px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2563EB,#0F766E);display:grid;place-items:center;font-weight:800;margin-bottom:18px}.eyebrow{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#A8B5C8;font-weight:700}h1{font-size:21px;letter-spacing:-.4px;margin-bottom:8px}p{font-size:12.5px;color:#A8B5C8;line-height:1.55;margin-bottom:20px}label{display:block;font-size:11px;font-weight:700;margin-bottom:6px;color:#A8B5C8}input{width:100%;background:#0B1220;border:1px solid #24344f;border-radius:10px;color:#EAF0F8;padding:11px 13px;font-size:14px;margin-bottom:14px}button{width:100%;border:0;border-radius:10px;background:#2563EB;color:#fff;font-weight:700;padding:11px;font-size:14px}button:hover{filter:brightness(1.08)}.error{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#F87171;padding:9px 11px;border-radius:9px;font-size:12px;margin-bottom:14px}.foot{margin-top:18px;font-size:10.5px;color:#70809a;text-align:center}</style></head><body><main class="box"><div class="mark">Z</div><div class="eyebrow">Zof · Sales Engineering</div><h1>Command Center access</h1><p>This workspace is private. Enter the access code provided by the owner to continue.</p>' + notice + error + '<form method="post" action="/login"><label for="password">Access code</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus><button type="submit">Enter workspace</button></form><div class="foot">Protected at the Cloudflare edge · sessions expire after 8 hours</div></main></body></html>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Zof Command Center — Access</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B1220;color:#EAF0F8;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px}.box{width:min(400px,100%);background:#111B2E;border:1px solid #24344f;border-radius:18px;padding:32px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2563EB,#0F766E);display:grid;place-items:center;font-weight:800;margin-bottom:18px}.eyebrow{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#A8B5C8;font-weight:700}h1{font-size:21px;letter-spacing:-.4px;margin-bottom:8px}p{font-size:12.5px;color:#A8B5C8;line-height:1.55;margin-bottom:20px}label{display:block;font-size:11px;font-weight:700;margin-bottom:6px;color:#A8B5C8}input{width:100%;background:#0B1220;border:1px solid #24344f;border-radius:10px;color:#EAF0F8;padding:11px 13px;font-size:14px;margin-bottom:14px}button{width:100%;border:0;border-radius:10px;background:#2563EB;color:#fff;font-weight:700;padding:11px;font-size:14px}button:hover{filter:brightness(1.08)}.error{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#F87171;padding:9px 11px;border-radius:9px;font-size:12px;margin-bottom:14px}.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#4ADE80;padding:9px 11px;border-radius:9px;font-size:12px;margin-bottom:14px}.foot{margin-top:18px;font-size:10.5px;color:#70809a;text-align:center}</style></head><body><main class="box"><div class="mark">Z</div><div class="eyebrow">Zof · Sales Engineering</div><h1>Command Center access</h1><p>This workspace is private. Enter the access code provided by the owner to continue.</p>' + notice + error + out + '<form method="post" action="/login"><label for="password">Access code</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus><button type="submit">Enter workspace</button></form><div class="foot">Protected at the Cloudflare edge · sessions expire after 8 hours</div></main></body></html>';
 }
 
 function htmlResponse(body, status) {
@@ -94,9 +97,20 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const configured = Boolean(env.ACCESS_PASSWORD && env.SESSION_SECRET);
 
+  if (url.pathname === '/logout') {
+    return redirect('/login?logged_out=1', {
+      'set-cookie': COOKIE + '=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0'
+    });
+  }
+
   if (url.pathname === '/login') {
     if (!configured) return htmlResponse(loginPage(false, false), 503);
-    if (request.method === 'GET') return htmlResponse(loginPage(url.searchParams.has('error'), true), 200);
+    if (request.method === 'GET') {
+      return htmlResponse(
+        loginPage(url.searchParams.has('error'), true, url.searchParams.has('logged_out')),
+        200
+      );
+    }
     if (request.method === 'POST') {
       const body = await request.text();
       const password = new URLSearchParams(body).get('password') || '';

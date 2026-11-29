@@ -300,6 +300,37 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
   .page-head{margin-bottom:14px}
   .main{padding:14px}
 }
+.top-actions{position:relative}
+.user-menu{position:absolute;right:0;top:46px;width:220px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:8px;z-index:60}
+.user-menu[hidden]{display:none}
+.user-meta{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.user-meta strong{font-size:12.5px}
+.user-meta span{font-size:10.5px;color:var(--muted)}
+.user-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:9px 10px;border-radius:8px;font-size:12.5px}
+.user-menu button:hover{background:var(--panel2);color:var(--accent)}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.setting{border:1px solid var(--border);border-radius:12px;background:var(--panel2);padding:14px}
+.setting h3{font-size:12px;font-weight:700;margin-bottom:8px}
+.setting p{font-size:11.5px;color:var(--muted);line-height:1.55;margin:8px 0}
+.setting .btn{margin-top:12px}
+.guard{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.guard:last-of-type{border-bottom:0}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;font-size:12px;cursor:pointer}
+.switch-row input{position:absolute;opacity:0;width:1px;height:1px}
+.switch{width:34px;height:20px;border-radius:10px;background:var(--border);position:relative;transition:background .15s;flex-shrink:0}
+.switch:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--text);top:3px;left:3px;transition:transform .15s}
+.switch-row input:checked + .switch{background:var(--accent)}
+.switch-row input:checked + .switch:after{transform:translateX(14px);background:#fff}
+.switch-row input:focus-visible + .switch{outline:3px solid var(--ring);outline-offset:2px}
+.agent.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,100%{background:transparent}30%{background:rgba(37,99,235,.16)}}
+body.compact .main{padding:12px}
+body.compact .card{padding:11px}
+body.compact .table td{padding:7px 10px}
+@media (max-width:768px){
+  .settings-grid{grid-template-columns:1fr}
+  .user-menu{right:8px}
+}
 </style>
 </head>
 <body>
@@ -323,7 +354,12 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       <span class="dot-badge" id="notifBadge">2</span>
     </button>
-    <button class="avatar" id="avatarBtn" aria-label="Account menu">SE</button>
+    <button class="avatar" id="avatarBtn" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">SE</button>
+    <div class="user-menu" id="userMenu" role="menu" aria-label="Account menu" hidden>
+      <div class="user-meta"><strong>Reviewer</strong><span>Sales Engineering · Accra</span></div>
+      <button type="button" id="userSettingsBtn" role="menuitem">Settings</button>
+      <button type="button" id="logoutBtn" role="menuitem">Sign out</button>
+    </div>
   </div>
 </header>
 
@@ -334,13 +370,14 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
   <a href="#view-accounts" data-tab="accounts"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
   <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">◆</span>Demos &amp; POCs</a>
   <div class="section">Agents</div>
-  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
-  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
+  <a href="#dashboard" data-tab="pipeline" data-agent-jump="Research"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
+  <a href="#dashboard" data-tab="pipeline" data-agent-jump="Enrichment"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
   <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">▶</span>Demo Builder</a>
   <a href="#view-followup" data-tab="followup"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
   <div class="section">Insights</div>
   <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
-  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">⚙</span>Quality Metrics</a>
+  <div class="section">Account</div>
+  <a href="#view-settings" data-tab="settings"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
 </nav>
 
 <!-- main -->
@@ -433,7 +470,7 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
       </section>
 
       <section class="card" aria-label="Agent activity">
-        <h2>Agent Activity <span class="sub">simulated runs</span> <button class="btn ghost sm" id="auditBtn">Audit log</button></h2>
+        <h2>Agent Activity <span class="sub demo-note">simulated runs</span> <button class="btn ghost sm" id="auditBtn">Audit log</button></h2>
         <div class="agent" data-agent="Research">
           <span class="dot run" aria-hidden="true"></span>
           <div class="body"><div class="name">Research Agent</div><div class="st">Acme Logistics brief · running</div></div>
@@ -568,7 +605,45 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
         <div class="card"><h3>Demo conversion</h3><div class="v">41%</div><div class="d">14 of 34 demos advanced in 14d</div></div>
         <div class="card"><h3>Agent approval rate</h3><div class="v">83%</div><div class="d">10 of 12 drafts approved by humans</div></div>
       </div>
-      <div class="note">Sample dataset for review. Activity counts are not outcomes; every percentage shows its denominator so a small sample cannot look like proof.</div>
+      <div class="note demo-note">Sample dataset for review. Activity counts are not outcomes; every percentage shows its denominator so a small sample cannot look like proof.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-settings" data-view="settings" hidden>
+    <section class="card">
+      <h2>Settings <span class="sub">workspace preferences and access</span></h2>
+      <div class="settings-grid">
+        <section class="setting">
+          <h3>Access &amp; security</h3>
+          <p>This workspace is protected at the Cloudflare edge with an 8-hour signed session.</p>
+          <div class="kv">
+            <span class="k">Session</span><span class="v">Active · verified at edge</span>
+            <span class="k">Method</span><span class="v">Cloudflare access code</span>
+          </div>
+          <button class="btn danger" type="button" id="settingsLogoutBtn">Sign out</button>
+        </section>
+        <section class="setting">
+          <h3>Display</h3>
+          <label class="switch-row" for="compactToggle"><span>Compact density</span><input id="compactToggle" type="checkbox" /><span class="switch" aria-hidden="true"></span></label>
+          <label class="switch-row" for="labelToggle"><span>Show demo labels</span><input id="labelToggle" type="checkbox" checked /><span class="switch" aria-hidden="true"></span></label>
+          <p>Preferences are saved in this browser only.</p>
+        </section>
+        <section class="setting">
+          <h3>Safety guardrails</h3>
+          <div class="guard"><span>Human approval</span><span class="tag live">enforced</span></div>
+          <div class="guard"><span>Dry-run agents</span><span class="tag live">enforced</span></div>
+          <div class="guard"><span>Suppression checks</span><span class="tag live">enforced</span></div>
+          <p>These controls are enforced by the API and cannot be disabled from the UI.</p>
+        </section>
+        <section class="setting demo-note">
+          <h3>Data source</h3>
+          <p>This review build uses sample data. No messages are sent and no live model is called.</p>
+          <div class="kv">
+            <span class="k">Provider</span><span class="v">fixture</span>
+            <span class="k">API</span><span class="v">local only</span>
+          </div>
+        </section>
+      </div>
     </section>
   </div>
 </main>
@@ -647,7 +722,7 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
     "id": "welcome",
     "title": "Start here: what this tool is",
     "tags": "overview mvp command center",
-    "body": "A single-operator surface for one Sales Engineer. It tracks pipeline, demos, evidence, and agent runs. Sample data is visible with ?demo=1; the served version otherwise requires the reviewer password zof-demo."
+    "body": "A single-operator surface for one Sales Engineer. It tracks pipeline, accounts, demos, follow-up, metrics, and settings. Production access is enforced at the Cloudflare edge; the visible workspace uses clearly labeled sample data and never sends messages."
   },
   {
     "id": "metrics",
@@ -687,15 +762,21 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
   },
   {
     "id": "offline",
-    "title": "Offline mode and install",
-    "tags": "offline pwa install service worker",
-    "body": "The shell caches locally and shows an offline fallback. Agent runs are queued conceptually while offline; no generation happens until a connection and approval path are available."
+    "title": "Connectivity behavior",
+    "tags": "offline connectivity network queue",
+    "body": "The app shows a banner when the browser loses connectivity. Agent runs are simulated locally and never send messages; no offline cache stores the private shell."
   },
   {
     "id": "api",
     "title": "API and automation",
     "tags": "api mcp developer automation",
     "body": "The scoped API runs on port 8787 with npm run api. It exposes health, sessions, accounts, evidence, briefs, agent tasks, suppressions, audit, metrics, and help. Every UI action is intended to have API parity."
+  },
+  {
+    "id": "settings",
+    "title": "Settings and sign out",
+    "tags": "settings logout sign out session preferences access",
+    "body": "Open Settings from the sidebar or the avatar menu to manage display preferences and view enforced safety controls. Sign out clears the Cloudflare edge session cookie immediately; you must enter the access code again to return."
   }
 ]
 ;</script>
@@ -734,7 +815,8 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
     accounts: ['Accounts', 'Sourced records with dedupe and suppression'],
     demos: ['Demo & POC studio', 'Result-first previews with approval gates'],
     followup: ['Follow-up', 'Draft → approved → sent, never autonomous'],
-    metrics: ['Metrics', 'Outcomes with visible denominators']
+    metrics: ['Metrics', 'Outcomes with visible denominators'],
+    settings: ['Settings', 'Workspace preferences and access control']
   };
   var searchTerm = '';
   function applySearch() {
@@ -745,6 +827,20 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
       row.style.display = hit ? '' : 'none';
     });
   }
+  var prefs = { compact: false, labels: true };
+  try {
+    var stored = JSON.parse(localStorage.getItem('zofcc-prefs') || '{}');
+    if (typeof stored.compact === 'boolean') prefs.compact = stored.compact;
+    if (typeof stored.labels === 'boolean') prefs.labels = stored.labels;
+  } catch (e) {}
+  function savePrefs() {
+    try { localStorage.setItem('zofcc-prefs', JSON.stringify(prefs)); } catch (e) {}
+  }
+  function applyPrefs() {
+    document.body.classList.toggle('compact', prefs.compact);
+    $('.demo-chip, .demo-note').forEach(function (el) { el.hidden = !prefs.labels; });
+  }
+  applyPrefs();
   function setView(name, updateHash) {
     if (!viewMeta[name]) name = 'pipeline';
     $('.view').forEach(function (view) {
@@ -768,10 +864,21 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
     applySearch();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
+  function focusAgent(name) {
+    var match = $('.agent').filter(function (agent) { return agent.getAttribute('data-agent') === name; })[0];
+    if (!match) return;
+    match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    match.classList.remove('flash');
+    void match.offsetWidth;
+    match.classList.add('flash');
+    setTimeout(function () { match.classList.remove('flash'); }, 1300);
+  }
   $('[data-tab]').forEach(function (link) {
     link.addEventListener('click', function (e) {
       e.preventDefault();
       setView(this.getAttribute('data-tab'), true);
+      var jump = this.getAttribute('data-agent-jump');
+      if (jump) focusAgent(jump);
     });
   });
   var initialHash = String(location.hash || '').replace('#', '');
@@ -956,6 +1063,7 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
   /* ---------- keyboard: esc + focus trap ---------- */
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      closeUserMenu();
       if (demoModal.classList.contains('show')) closeDemo();
       else if (openPanel) closePanels();
     }
@@ -1169,10 +1277,57 @@ body{font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility;-webk
     applySearch();
   });
 
-  /* ---------- avatar ---------- */
-  $('#avatarBtn').addEventListener('click', function () {
-    toast('Signed in as reviewer@zof.com · SE, Accra', 'ok');
+  /* ---------- account menu and settings ---------- */
+  var avatarBtn = $('#avatarBtn');
+  var userMenu = $('#userMenu');
+  function closeUserMenu() {
+    if (!userMenu || !avatarBtn) return;
+    userMenu.hidden = true;
+    avatarBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (avatarBtn && userMenu) {
+    avatarBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var opening = userMenu.hidden;
+      userMenu.hidden = !opening;
+      avatarBtn.setAttribute('aria-expanded', String(opening));
+    });
+    document.addEventListener('click', function (e) {
+      if (!userMenu.hidden && !userMenu.contains(e.target) && e.target !== avatarBtn) closeUserMenu();
+    });
+  }
+  var userSettingsBtn = $('#userSettingsBtn');
+  if (userSettingsBtn) {
+    userSettingsBtn.addEventListener('click', function () {
+      closeUserMenu();
+      setView('settings', true);
+    });
+  }
+  function signOut() { window.location.assign('/logout'); }
+  ['#logoutBtn', '#settingsLogoutBtn'].forEach(function (selector) {
+    var button = $(selector);
+    if (button) button.addEventListener('click', signOut);
   });
+  var compactToggle = $('#compactToggle');
+  if (compactToggle) {
+    compactToggle.checked = prefs.compact;
+    compactToggle.addEventListener('change', function () {
+      prefs.compact = this.checked;
+      savePrefs();
+      applyPrefs();
+      toast('Density preference saved.', 'ok');
+    });
+  }
+  var labelToggle = $('#labelToggle');
+  if (labelToggle) {
+    labelToggle.checked = prefs.labels;
+    labelToggle.addEventListener('change', function () {
+      prefs.labels = this.checked;
+      savePrefs();
+      applyPrefs();
+      toast('Demo label preference saved.', 'ok');
+    });
+  }
 
   /* ---------- host-aware demo links ---------- */
   $('[data-demo-url]').forEach(function (el) {
