@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const required = [
   'index.html',
   'functions/_middleware.js',
-  'web/_headers',
+  '_headers',
   'web/index.html',
   'web/offline.html',
   'web/manifest.json',

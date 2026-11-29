@@ -29,12 +29,21 @@
   }
 
   var viewMeta = {
-    pipeline: ['Pipeline', 'Win deals with working software · Accra'],
+    pipeline: ['Pipeline', 'Sample workspace · no external sends · Accra'],
     accounts: ['Accounts', 'Sourced records with dedupe and suppression'],
     demos: ['Demo & POC studio', 'Result-first previews with approval gates'],
     followup: ['Follow-up', 'Draft → approved → sent, never autonomous'],
     metrics: ['Metrics', 'Outcomes with visible denominators']
   };
+  var searchTerm = '';
+  function applySearch() {
+    var active = $('.view:not([hidden])');
+    if (!active) return;
+    $$('.deal, .demo, .queue-row, .table tbody tr', active).forEach(function (row) {
+      var hit = !searchTerm || row.textContent.toLowerCase().indexOf(searchTerm) !== -1;
+      row.style.display = hit ? '' : 'none';
+    });
+  }
   function setView(name, updateHash) {
     if (!viewMeta[name]) name = 'pipeline';
     $$('.view').forEach(function (view) {
@@ -52,9 +61,10 @@
     var dashboard = $('#dashboard');
     if (empty && name !== 'pipeline') empty.classList.remove('show');
     if (dashboard && empty && empty.classList.contains('show')) dashboard.hidden = true;
-    if (updateHash && history.replaceState) {
-      history.replaceState(null, '', name === 'pipeline' ? '#dashboard' : '#view-' + name);
+    if (updateHash && history.pushState) {
+      history.pushState(null, '', name === 'pipeline' ? '#dashboard' : '#view-' + name);
     }
+    applySearch();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
   $$('[data-tab]').forEach(function (link) {
@@ -66,6 +76,10 @@
   var initialHash = String(location.hash || '').replace('#', '');
   if (initialHash.indexOf('view-') === 0) setView(initialHash.slice(5), false);
   else if (initialHash === 'dashboard') setView('pipeline', false);
+  window.addEventListener('popstate', function () {
+    var hash = String(location.hash || '').replace('#', '');
+    setView(hash.indexOf('view-') === 0 ? hash.slice(5) : 'pipeline', false);
+  });
 
   /* ---------- toasts ---------- */
   var toasts = $('#toasts');
@@ -105,33 +119,31 @@
   });
   netState();
 
-  var installBtn = $('#installBtn');
-  var deferredPrompt = null;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferredPrompt = e;
-    installBtn.hidden = false;
-  });
-  installBtn.addEventListener('click', function () {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function () {
-      deferredPrompt = null;
-      installBtn.hidden = true;
-    });
-  });
-  window.addEventListener('appinstalled', function () {
-    installBtn.hidden = true;
-    toast('App installed.', 'ok');
-  });
-
   /* ---------- panels (notifications + audit) ---------- */
   var scrim = $('#scrim');
   var openPanel = null;
+  function focusableIn(container) {
+    return $$('a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])', container)
+      .filter(function (el) { return el.getClientRects && el.getClientRects().length; });
+  }
+  function trapTab(e, container) {
+    var items = focusableIn(container);
+    if (!items.length) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
   function closePanels() {
     $$('.panel').forEach(function (p) {
       p.classList.remove('show');
       p.setAttribute('aria-hidden', 'true');
+      p.setAttribute('inert', '');
     });
     scrim.classList.remove('show');
     $('#notifBtn').setAttribute('aria-expanded', 'false');
@@ -141,10 +153,11 @@
     closePanels();
     panel.classList.add('show');
     panel.setAttribute('aria-hidden', 'false');
+    panel.removeAttribute('inert');
     scrim.classList.add('show');
     openPanel = panel;
     if (trigger) trigger.setAttribute('aria-expanded', 'true');
-    var focusable = panel.querySelector('button, [href], input');
+    var focusable = focusableIn(panel)[0];
     if (focusable) focusable.focus();
   }
   $('#notifBtn').addEventListener('click', function () {
@@ -216,11 +229,13 @@
     var slug = (name || 'demo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
     $('#demoUrl').textContent = demoUrl('/d/' + slug);
     demoModal.classList.add('show');
-    var f = demoModal.querySelector('button');
+    demoModal.removeAttribute('inert');
+    var f = focusableIn(demoModal)[0];
     if (f) f.focus();
   }
   function closeDemo() {
     demoModal.classList.remove('show');
+    demoModal.setAttribute('inert', '');
     if (lastFocus) lastFocus.focus();
   }
   $$('.deal[data-deal]').forEach(function (b) {
@@ -237,11 +252,15 @@
     toast('Link copied: ' + url, 'ok');
   });
 
-  /* ---------- keyboard: esc + focus trap-ish ---------- */
+  /* ---------- keyboard: esc + focus trap ---------- */
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       if (demoModal.classList.contains('show')) closeDemo();
       else if (openPanel) closePanels();
+    }
+    if (e.key === 'Tab') {
+      if (demoModal.classList.contains('show')) trapTab(e, demoModal);
+      else if (openPanel) trapTab(e, openPanel);
     }
     if (e.key === '/' && document.activeElement !== $('#search')) {
       e.preventDefault();
@@ -357,7 +376,7 @@
       link.href = claim.source_url;
       link.target = '_blank';
       link.rel = 'noopener';
-      link.textContent = 'source ↗';
+          link.textContent = 'sample source ↗';
       link.style.fontSize = '10.5px';
       row.appendChild(text);
       row.appendChild(link);
@@ -445,11 +464,8 @@
 
   /* ---------- search filter ---------- */
   $('#search').addEventListener('input', function () {
-    var q = this.value.toLowerCase().trim();
-    $$('.deal').forEach(function (d) {
-      var hit = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
-      d.style.display = hit ? '' : 'none';
-    });
+    searchTerm = this.value.toLowerCase().trim();
+    applySearch();
   });
 
   /* ---------- avatar ---------- */

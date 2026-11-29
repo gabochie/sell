@@ -22,13 +22,13 @@
 <!-- top bar -->
 <header class="top">
   <span class="brand">ZOF COMMAND CENTER</span>
+  <span class="demo-chip" title="Sample data only">DEMO DATA</span>
   <div class="search">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
     <input id="search" type="search" placeholder="Search accounts, contacts, demos, agents…" aria-label="Search workspace" />
   </div>
   <div class="top-actions">
     <button class="btn ghost" id="helpBtn" aria-haspopup="dialog" aria-expanded="false">Help</button>
-    <button class="btn ghost" id="installBtn" hidden>Install app</button>
     <button class="icon-btn" id="notifBtn" aria-label="Notifications, 2 unread" aria-haspopup="dialog" aria-expanded="false">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       <span class="dot-badge" id="notifBadge">2</span>
@@ -42,7 +42,7 @@
   <div class="section">Workspace</div>
   <a href="#dashboard" data-tab="pipeline" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
   <a href="#view-accounts" data-tab="accounts"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
-  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">◆</span>Meeting Prep</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">◆</span>Demos &amp; POCs</a>
   <div class="section">Agents</div>
   <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
   <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
@@ -50,7 +50,7 @@
   <a href="#view-followup" data-tab="followup"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
   <div class="section">Insights</div>
   <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
-  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">⚙</span>Quality Metrics</a>
 </nav>
 
 <!-- main -->
@@ -58,7 +58,7 @@
   <div class="page-head">
     <div>
       <h1 id="viewTitle">Pipeline</h1>
-      <p id="viewSubtitle">Win deals with working software · Accra</p>
+      <p id="viewSubtitle">Sample workspace · no external sends · Accra</p>
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn ghost sm" id="emptyToggle">Toggle empty state</button>
@@ -143,7 +143,7 @@
       </section>
 
       <section class="card" aria-label="Agent activity">
-        <h2>Agent Activity <button class="btn ghost sm" id="auditBtn">Audit log</button></h2>
+        <h2>Agent Activity <span class="sub">simulated runs</span> <button class="btn ghost sm" id="auditBtn">Audit log</button></h2>
         <div class="agent" data-agent="Research">
           <span class="dot run" aria-hidden="true"></span>
           <div class="body"><div class="name">Research Agent</div><div class="st">Acme Logistics brief · running</div></div>
@@ -166,7 +166,7 @@
         </div>
         <div class="brief" id="briefBox">
           <div class="row"><strong>Sourced brief</strong><button class="btn ghost sm" id="briefBtn">Generate</button></div>
-          <div class="brief-body" id="briefBody">No brief yet. Add evidence, then generate a sourced draft for human review.</div>
+          <div class="brief-body" id="briefBody">No brief yet. Generate a sample sourced draft for human review.</div>
         </div>
       </section>
     </div>
@@ -278,7 +278,7 @@
         <div class="card"><h3>Demo conversion</h3><div class="v">41%</div><div class="d">14 of 34 demos advanced in 14d</div></div>
         <div class="card"><h3>Agent approval rate</h3><div class="v">83%</div><div class="d">10 of 12 drafts approved by humans</div></div>
       </div>
-      <div class="note">Activity counts are not outcomes. Every percentage shows its denominator so a small sample cannot look like proof.</div>
+      <div class="note">Sample dataset for review. Activity counts are not outcomes; every percentage shows its denominator so a small sample cannot look like proof.</div>
     </section>
   </div>
 </main>
@@ -296,7 +296,7 @@
 <div class="scrim" id="scrim"></div>
 
 <!-- notifications panel -->
-<aside class="panel" id="notifPanel" role="dialog" aria-modal="true" aria-labelledby="notifTitle" aria-hidden="true">
+<aside class="panel" id="notifPanel" role="dialog" aria-modal="true" inert aria-labelledby="notifTitle" aria-hidden="true">
   <header><h2 id="notifTitle">Notifications</h2><button class="mini" data-close aria-label="Close notifications">✕</button></header>
   <div class="body">
     <div class="notif"><span class="ico hot" aria-hidden="true">🔥</span><div><div class="t">Cobalt Bank viewed demo 4×</div><div class="s">Hot signal · 12 min ago · act now</div></div></div>
@@ -307,7 +307,7 @@
 </aside>
 
 <!-- audit log panel -->
-<aside class="panel" id="auditPanel" role="dialog" aria-modal="true" aria-labelledby="auditTitle" aria-hidden="true">
+<aside class="panel" id="auditPanel" role="dialog" aria-modal="true" inert aria-labelledby="auditTitle" aria-hidden="true">
   <header><h2 id="auditTitle">Agent audit log</h2><button class="mini" data-close aria-label="Close audit log">✕</button></header>
   <div class="body" id="auditBody">
     <div class="log"><div class="t">10:42</div><div class="a">Research Agent · Acme Logistics</div><div class="d">Fetched domain, stack, 3 news items. Fit score 82. $0.04 · 12s</div></div>
@@ -318,7 +318,7 @@
 </aside>
 
 <!-- help and documentation panel -->
-<aside class="panel" id="helpPanel" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+<aside class="panel" id="helpPanel" role="dialog" aria-modal="true" inert aria-labelledby="helpTitle" aria-hidden="true">
   <header><h2 id="helpTitle">Help &amp; documentation</h2><button class="mini" data-close aria-label="Close help">✕</button></header>
   <div class="body">
     <input id="helpSearch" type="search" placeholder="Search guides, metrics, agents…" aria-label="Search help articles" style="width:100%;margin-bottom:12px" />
@@ -327,7 +327,7 @@
 </aside>
 
 <!-- demo viewer modal -->
-<div class="modal" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+<div class="modal" id="demoModal" role="dialog" aria-modal="true" inert aria-labelledby="demoTitle">
   <div class="box">
     <header><h2 id="demoTitle">Demo preview</h2><button class="mini" data-close aria-label="Close demo preview">✕</button></header>
     <div class="body">

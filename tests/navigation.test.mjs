@@ -60,6 +60,7 @@ test('setView shows only the selected view', () => {
     '$',
     '$$',
     'viewMeta',
+    'applySearch',
     'history',
     'window',
     setViewSource + '\nreturn setView;'
@@ -73,7 +74,8 @@ test('setView shows only the selected view', () => {
       followup: ['Follow-up', ''],
       metrics: ['Metrics', '']
     },
-    { replaceState() {} },
+    function () {},
+    { pushState() {}, replaceState() {} },
     { scrollTo() {} }
   );
 

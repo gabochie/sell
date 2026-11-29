@@ -63,7 +63,7 @@ test('hosted app has no client-side bypass or cached shell', async () => {
     readFile(new URL('../web/index.html', import.meta.url), 'utf8'),
     readFile(new URL('../web/js/app.js', import.meta.url), 'utf8'),
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
-    readFile(new URL('../web/_headers', import.meta.url), 'utf8')
+    readFile(new URL('../_headers', import.meta.url), 'utf8')
   ]);
   assert.doesNotMatch(index, /id="gate"|zof-demo|\?demo=1/);
   assert.doesNotMatch(script, /sessionStorage|serviceWorker\.register/);

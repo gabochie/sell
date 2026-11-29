@@ -1,6 +1,13 @@
 const COOKIE = 'zof_session';
 const encoder = new TextEncoder();
 const SESSION_MS = 8 * 60 * 60 * 1000;
+const SECURITY_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'x-frame-options': 'DENY',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+};
 
 function base64url(bytes) {
   let binary = '';
@@ -64,18 +71,21 @@ function loginPage(showError, configured) {
 function htmlResponse(body, status) {
   return new Response(body, {
     status,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-robots-tag': 'noindex, nofollow'
-    }
+    headers: Object.assign(
+      {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-robots-tag': 'noindex, nofollow'
+      },
+      SECURITY_HEADERS
+    )
   });
 }
 
 function redirect(location, headers = {}) {
   return new Response(null, {
     status: 303,
-    headers: Object.assign({ location, 'cache-control': 'no-store' }, headers)
+    headers: Object.assign({ location, 'cache-control': 'no-store' }, SECURITY_HEADERS, headers)
   });
 }
 
