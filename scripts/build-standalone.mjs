@@ -11,15 +11,11 @@ export async function buildStandalone() {
   const help = await readFile(path.join(root, 'web/help.json'), 'utf8');
   let script = await readFile(path.join(root, 'web/js/app.js'), 'utf8');
 
-  script = script.replace(
-    "if (params.has('demo')) sessionStorage.setItem('zofcc-auth', '1');",
-    'void params;'
-  );
+  script = script.replace(/sessionStorage\.setItem\('zofcc-auth', '1'\);/g, '');
   script = script.replace(
     "if (sessionStorage.getItem('zofcc-auth') === '1') gate.classList.add('hide');",
     "gate.classList.add('hide');"
   );
-  script = script.replace("sessionStorage.setItem('zofcc-auth', '1');", '');
 
   let output = html
     .replace('<link rel="stylesheet" href="./styles/tokens.css" />', '<style>' + tokens + '</style>')
@@ -31,7 +27,10 @@ export async function buildStandalone() {
     )
     .replace('<script src="./js/app.js"></script>', '<script>' + script + '</script>');
 
+  output = output.replace(/<!-- reviewer demo login gate -->[\s\S]*?(?=<!-- top bar -->)/, '');
+
   await writeFile(path.join(root, 'open-me.html'), output);
+  await writeFile(path.join(root, 'review.html'), output);
   return output;
 }
 

@@ -18,6 +18,7 @@ A single-operator Sales Engineer command center for humans and agents. This is t
 │   ├── help.json             in-app help articles
 │   └── icons/                brand icons
 ├── open-me.html              single-file copy you can double-click
+├── review.html               fresh login-free copy for browser review
 ├── scripts/serve.mjs         zero-dependency local/static server with API proxy
 ├── scripts/build-standalone.mjs  rebuilds open-me.html
 ├── api/                      scoped API, sessions, AI adapter, audit trail
@@ -35,7 +36,7 @@ A single-operator Sales Engineer command center for humans and agents. This is t
 npm start
 ```
 
-Easiest: double-click `open-me.html` — it opens the full dashboard in your browser with no server, no password, and no setup.
+Easiest: double-click `review.html` (or `open-me.html`) — it opens the full dashboard in your browser with no server, no login gate, and no setup.
 
 The served version is at `http://localhost:4173/?demo=1`; plain `http://localhost:4173` shows the reviewer gate (password `zof-demo`). Start the scoped API separately with `npm run api` (HTTP `8787`); the static server proxies `/api` to it. Endpoints cover health, sessions, help, accounts, evidence, briefs, agent tasks, suppressions, audit, and metrics. No dependencies need installing; everything uses only Node.js built-ins.
 

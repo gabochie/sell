@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0B1220" />
+<meta name="description" content="Zof Command Center — the Sales Engineer operating system for winning deals with working software." />
+
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<title>Zof Command Center</title>
+<style>:root {
+  --bg: #0B1220;
+  --panel: #111B2E;
+  --panel2: #17243A;
+  --border: #26354D;
+  --text: #EAF0F8;
+  --muted: #A8B5C8;
+  --muted2: #8593A9;
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent2: #0F766E;
+  --good: #22C55E;
+  --warn: #F59E0B;
+  --danger: #F87171;
+  --on-accent: #FFFFFF;
+  --ring: #60A5FA;
+  --radius: 12px;
+  --sidebar: 240px;
+  --top: 58px;
+  --shadow: 0 10px 30px rgba(2, 6, 23, .45);
+}
+</style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{
+  background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:14px;line-height:1.5;
+  display:grid;grid-template-columns:var(--sidebar) 1fr;grid-template-rows:var(--top) 1fr;
+}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:8px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--on-accent);padding:8px 14px;border-radius:8px;z-index:100;font-weight:600}
+.skip:focus{left:8px}
+
+/* connectivity + demo banners */
+.banner{position:fixed;left:0;right:0;top:0;z-index:60;text-align:center;font-size:12px;font-weight:600;padding:6px 12px;display:none}
+.banner.show{display:block}
+.banner.offline{background:var(--warn);color:#1a1300}
+.banner.online{background:var(--good);color:#04210f}
+.banner.demo{background:var(--accent);color:var(--on-accent);top:auto;bottom:0}
+
+/* topbar */
+.top{grid-column:1/-1;background:var(--panel);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;padding:0 16px;position:sticky;top:0;z-index:40}
+.brand{font-weight:800;letter-spacing:.4px;color:var(--text);font-size:15px;white-space:nowrap}
+.search{flex:1;max-width:360px;position:relative}
+.search input{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);
+  padding:9px 14px 9px 34px;border-radius:10px;font-size:13px}
+.search input::placeholder{color:var(--muted2)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted2)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);
+  width:38px;height:38px;border-radius:10px;display:grid;place-items:center;position:relative}
+.icon-btn:hover{border-color:var(--accent)}
+.icon-btn .dot-badge{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;
+  font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.btn{background:var(--accent);color:var(--on-accent);border:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.danger{background:rgba(248,113,113,.15);color:var(--danger);border:1px solid rgba(248,113,113,.35)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);
+  display:grid;place-items:center;font-weight:800;color:var(--on-accent);font-size:13px;border:none}
+
+/* sidebar */
+.side{background:var(--panel);border-right:1px solid var(--border);padding:14px 10px;overflow-y:auto}
+.side .section{font-size:10px;letter-spacing:.8px;color:var(--muted2);text-transform:uppercase;margin:16px 12px 6px;font-weight:700}
+.side .section:first-child{margin-top:4px}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--muted);
+  text-decoration:none;margin-bottom:2px;font-size:13.5px;transition:.12s}
+.side a:hover{background:var(--panel2);color:var(--text)}
+.side a[aria-current="page"]{background:var(--panel2);color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
+.side a .ico{width:18px;display:grid;place-items:center;flex-shrink:0}
+.side a .pill{margin-left:auto;font-size:10px;background:var(--accent2);color:#fff;padding:1px 7px;border-radius:10px;font-weight:700}
+
+/* main */
+.main{padding:18px;overflow-y:auto;overflow-x:hidden;min-width:0;max-width:100%}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.page-head h1{font-size:20px;font-weight:750}
+.page-head p{color:var(--muted);font-size:12.5px;margin-top:2px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:15px;min-width:0}
+.kpi .card{display:flex;flex-direction:column;gap:2px}
+.kpi h3{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:27px;font-weight:800;letter-spacing:-.5px}
+.kpi .d{font-size:11.5px;color:var(--good);display:flex;align-items:center;gap:5px}
+.kpi .d.flat{color:var(--muted)}
+.info{color:var(--muted2);cursor:help;border:1px solid var(--border);width:14px;height:14px;border-radius:50%;font-size:9px;display:inline-grid;place-items:center}
+.spark{margin-top:6px;display:block}
+
+.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid>*,.grid3>*{min-width:0}
+
+.card h2{font-size:12.5px;font-weight:700;letter-spacing:.2px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .sub{color:var(--muted2);font-weight:500;font-size:11px}
+
+/* board */
+.board-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px 4px;max-width:100%}
+.board{display:grid;grid-template-columns:repeat(6,minmax(170px,1fr));gap:10px;min-width:1040px}
+.col{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px;min-height:230px}
+.col h3{font-size:10.5px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;font-weight:700}
+.col h3 .n{color:var(--text);background:var(--panel);border:1px solid var(--border);padding:0 7px;border-radius:9px;font-size:10px}
+.deal{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;
+  cursor:pointer;transition:.12s;width:100%;text-align:left;color:inherit}
+.deal:hover{border-color:var(--accent);transform:translateY(-1px)}
+.deal .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.deal .co{font-weight:650;font-size:13px}
+.deal .val{color:var(--accent);font-weight:700;font-size:11.5px;white-space:nowrap}
+.deal .meta{color:var(--muted);font-size:11px;margin-top:4px}
+.tag{display:inline-block;font-size:9.5px;padding:2px 7px;border-radius:5px;margin-top:7px;font-weight:700;letter-spacing:.2px}
+.tag.hot{background:rgba(248,113,113,.15);color:var(--danger)}
+.tag.view{background:rgba(110,231,255,.15);color:var(--accent)}
+.tag.live{background:rgba(74,222,128,.15);color:var(--good)}
+.tag.warn{background:rgba(251,191,36,.15);color:var(--warn)}
+
+/* agents */
+.agent{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.agent:last-child{border-bottom:none}
+.agent .dot{width:8px;height:8px;border-radius:50%;background:var(--good);flex-shrink:0}
+.agent .dot.run{background:var(--warn);animation:pulse 1.2s infinite}
+.agent .dot.err{background:var(--danger)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.agent .body{min-width:0;flex:1}
+.agent .name{font-weight:650;font-size:12.5px}
+.agent .st{color:var(--muted);font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent .ctl{display:flex;gap:6px;flex-shrink:0}
+.mini{background:var(--panel2);border:1px solid var(--border);color:var(--muted);width:26px;height:26px;
+  border-radius:7px;display:grid;place-items:center;font-size:12px}
+.mini:hover{color:var(--text);border-color:var(--accent)}
+.mini[disabled]{opacity:.35;cursor:not-allowed}
+
+/* demos */
+.demo{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:8px}
+.demo .co{font-weight:650;font-size:12.5px}
+.demo .url{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--accent);margin-top:3px;word-break:break-all}
+.demo .bar{height:6px;background:var(--border);border-radius:3px;margin-top:8px;overflow:hidden}
+.demo .bar>div{height:100%;background:var(--accent)}
+.demo .meta{color:var(--muted);font-size:10.5px;margin-top:5px}
+
+/* lists */
+.list{font-size:12.5px;line-height:1.9;color:var(--text)}
+.list div{display:flex;gap:8px;align-items:flex-start}
+.list .muted{color:var(--muted)}
+.ok{color:var(--good);font-weight:600}
+
+/* empty state */
+.empty{display:none;text-align:center;padding:48px 24px;background:var(--panel);border:1px dashed var(--border);border-radius:var(--radius)}
+.empty.show{display:block}
+.empty h2{font-size:18px;margin-bottom:8px;justify-content:center}
+.empty p{color:var(--muted);max-width:420px;margin:0 auto 20px;font-size:13px}
+.empty .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* panels / drawer */
+.scrim{position:fixed;inset:0;background:rgba(3,6,12,.6);backdrop-filter:blur(2px);z-index:70;opacity:0;pointer-events:none;transition:.18s}
+.scrim.show{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(380px,92vw);background:var(--panel);
+  border-left:1px solid var(--border);z-index:80;transform:translateX(100%);transition:.22s;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.panel.show{transform:none}
+.panel header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel header h2{font-size:14px;margin:0}
+.panel .body{padding:14px;overflow-y:auto;flex:1}
+.log{font-size:12px;border-left:2px solid var(--border);padding:0 0 12px 12px;margin-left:6px;position:relative}
+.log:before{content:"";position:absolute;left:-5px;top:3px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.log .t{color:var(--muted2);font-size:10.5px}
+.log .a{font-weight:600;margin:2px 0}
+.log .d{color:var(--muted);font-size:11px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:16px}
+.modal.show{display:grid}
+.modal .box{background:var(--panel);border:1px solid var(--border);border-radius:16px;width:min(560px,100%);
+  max-height:90vh;overflow-y:auto;box-shadow:var(--shadow)}
+.modal .box header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border)}
+.modal .box header h2{font-size:15px;margin:0}
+.modal .box .body{padding:16px}
+.preview-frame{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px}
+.preview-frame .prospect{font-size:10px;letter-spacing:1px;color:var(--muted2);text-transform:uppercase}
+.preview-frame h3{font-size:18px;margin:6px 0 10px}
+.preview-frame .fake-line{height:8px;background:var(--border);border-radius:4px;margin-bottom:7px}
+.preview-frame .fake-line.s{width:70%}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12px;margin-top:12px}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:600}
+
+/* notifications */
+.notif{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.notif:last-child{border-bottom:none}
+.notif .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;font-size:13px}
+.notif .ico.hot{background:rgba(248,113,113,.15);color:var(--danger)}
+.notif .ico.info{background:rgba(110,231,255,.15);color:var(--accent)}
+.notif .ico.ok{background:rgba(74,222,128,.15);color:var(--good)}
+.notif .t{font-weight:600}
+.notif .s{color:var(--muted);font-size:11px;margin-top:1px}
+
+/* toast */
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--accent);
+  padding:10px 16px;border-radius:10px;font-size:12.5px;box-shadow:var(--shadow);animation:in .2s ease}
+.toast.ok{border-left-color:var(--good)}
+.toast.err{border-left-color:var(--danger)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* login gate */
+.gate{position:fixed;inset:0;z-index:120;background:radial-gradient(1200px 600px at 50% -10%,var(--panel),var(--bg));
+  display:grid;place-items:center;padding:20px}
+.gate.hide{display:none}
+.gate .box{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:32px;width:min(400px,100%);box-shadow:var(--shadow)}
+.gate .brand{font-size:17px;margin-bottom:6px;display:block}
+.gate p{color:var(--muted);font-size:13px;margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.field input{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:9px;font-size:13px}
+.gate .btn{width:100%;margin-top:6px}
+.gate .hint{margin-top:16px;font-size:11.5px;color:var(--muted2);text-align:center;line-height:1.6}
+.gate .hint code{background:var(--panel2);padding:1px 6px;border-radius:5px;color:var(--accent);font-size:11px}
+.err-msg{color:var(--danger);font-size:12px;margin-top:8px;display:none}
+.err-msg.show{display:block}
+
+/* mobile bottom nav */
+.tabbar{display:none}
+
+@media (max-width:1024px){
+  .grid{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+}
+@media (max-width:768px){
+  body{grid-template-columns:1fr;grid-template-rows:var(--top) 1fr}
+  .side{display:none}
+  .main{padding:14px 14px 90px}
+  .kpi{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:1fr}
+  .search{display:none}
+  .brand{font-size:13px}
+  .top-actions .btn.ghost{display:none}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;
+    background:var(--panel);border-top:1px solid var(--border);z-index:50;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--muted);
+    text-decoration:none;font-size:10px;border-radius:8px}
+  .tabbar a[aria-current="page"]{color:var(--accent)}
+  .tabbar a .ico{font-size:16px}
+  #emptyToggle{display:none}
+  .banner.demo{bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+@media (max-width:420px){
+  .kpi .v{font-size:22px}
+  .page-head h1{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+.brief{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.brief .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.brief-body{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.brief-body a{color:#60A5FA}
+.help-item{padding:11px 0;border-bottom:1px solid var(--border)}
+.help-item h3{font-size:12.5px;margin:0 0 4px}
+.help-item p{font-size:11.5px;color:var(--muted);margin:0;line-height:1.5}
+.help-item .tag{display:inline-block;font-size:9.5px;color:var(--accent);background:rgba(37,99,235,.12);border-radius:5px;padding:1px 5px;margin-bottom:5px}
+[hidden]{display:none!important}
+.view{min-height:60vh}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}
+.table th{text-align:left;color:var(--muted2);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;padding:8px 10px;border-bottom:1px solid var(--border)}
+.table td{padding:10px;border-bottom:1px solid var(--border)}
+.table tr:last-child td{border-bottom:none}
+.note{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.queue{display:flex;flex-direction:column;gap:8px}
+.queue-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);font-size:12px}
+.queue-row .muted{font-size:10.5px}
+@media (max-width:768px){
+  .queue-row{grid-template-columns:1fr;gap:4px}
+  .table-wrap{margin:0 -4px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- connectivity banners -->
+<div class="banner offline" id="offlineBanner" role="status">⚠ You're offline — showing cached data. Agent runs are queued.</div>
+<div class="banner online" id="onlineBanner" role="status">✓ Back online — queued runs resumed.</div>
+
+<!-- top bar -->
+<header class="top">
+  <span class="brand">ZOF COMMAND CENTER</span>
+  <div class="search">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="search" type="search" placeholder="Search accounts, contacts, demos, agents…" aria-label="Search workspace" />
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost" id="helpBtn" aria-haspopup="dialog" aria-expanded="false">Help</button>
+    <button class="btn ghost" id="installBtn" hidden>Install app</button>
+    <button class="icon-btn" id="notifBtn" aria-label="Notifications, 2 unread" aria-haspopup="dialog" aria-expanded="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span class="dot-badge" id="notifBadge">2</span>
+    </button>
+    <button class="avatar" id="avatarBtn" aria-label="Account menu">SE</button>
+  </div>
+</header>
+
+<!-- sidebar -->
+<nav class="side" aria-label="Primary">
+  <div class="section">Workspace</div>
+  <a href="#dashboard" data-tab="pipeline" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
+  <a href="#view-accounts" data-tab="accounts"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">◆</span>Meeting Prep</a>
+  <div class="section">Agents</div>
+  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">✦</span>Research<span class="pill">2</span></a>
+  <a href="#dashboard" data-tab="pipeline"><span class="ico" aria-hidden="true">◈</span>Enrichment</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">▶</span>Demo Builder</a>
+  <a href="#view-followup" data-tab="followup"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
+  <div class="section">Insights</div>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">⚙</span>Settings</a>
+</nav>
+
+<!-- main -->
+<main class="main" id="main">
+  <div class="page-head">
+    <div>
+      <h1 id="viewTitle">Pipeline</h1>
+      <p id="viewSubtitle">Win deals with working software · Accra</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost sm" id="emptyToggle">Toggle empty state</button>
+      <button class="btn sm" id="newDemoBtn">+ Demo</button>
+    </div>
+  </div>
+
+  <!-- onboarding empty state -->
+  <section class="empty" id="emptyState" aria-live="polite">
+    <h2>No accounts yet</h2>
+    <p>Seed a real prospect to let the Research and Enrichment agents build your first account brief, then generate a demo to prove value.</p>
+    <div class="actions">
+      <button class="btn" id="seedBtn">Seed demo pipeline</button>
+      <button class="btn ghost" id="addAcctBtn">+ Add account</button>
+    </div>
+  </section>
+
+  <div id="dashboard" class="view" data-view="pipeline">
+    <!-- KPIs -->
+    <section class="kpi" aria-label="Key metrics">
+      <div class="card">
+        <h3>Pipeline Value</h3>
+        <div class="v">$184k</div>
+        <div class="d">↑ 12% vs last week</div>
+        <svg class="spark" width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,20 15,18 30,19 45,14 60,15 75,10 90,11 105,6 120,4" fill="none" stroke="#22C55E" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>Demos Shipped</h3>
+        <div class="v">12</div>
+        <div class="d">3 this week</div>
+        <svg class="spark" width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,22 20,20 40,18 60,18 80,12 100,9 120,6" fill="none" stroke="#2563EB" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>POCs Live</h3>
+        <div class="v">4</div>
+        <div class="d">1 deploying</div>
+        <svg class="spark" width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,18 20,18 40,14 60,14 80,10 100,10 120,8" fill="none" stroke="#0F766E" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>Agent Time Saved <span class="info" tabindex="0" role="img" aria-label="Measured against a manual baseline of 45 minutes per account cycle">i</span></h3>
+        <div class="v">38h</div>
+        <div class="d flat">$0.25 / cycle · vs 45m manual</div>
+        <svg class="spark" width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,24 20,20 40,17 60,14 80,11 100,8 120,5" fill="none" stroke="#F59E0B" stroke-width="2"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- board + agent activity -->
+    <div class="grid">
+      <section class="card" aria-label="Pipeline board">
+        <h2>Pipeline Board <span class="sub">14 deals · 6 stages</span></h2>
+        <div class="board-wrap">
+          <div class="board">
+            <div class="col"><h3>Research <span class="n">2</span></h3>
+              <button class="deal" data-deal="Acme Logistics"><div class="row"><span class="co">Acme Logistics</span><span class="val">$24k</span></div><div class="meta">ICP 82 · SaaS logistics</div><span class="tag view">researching</span></button>
+              <button class="deal" data-deal="BluePeak Health"><div class="row"><span class="co">BluePeak Health</span><span class="val">$40k</span></div><div class="meta">ICP 74 · healthtech</div></button>
+            </div>
+            <div class="col"><h3>Enriched <span class="n">1</span></h3>
+              <button class="deal" data-deal="Nimbus Retail"><div class="row"><span class="co">Nimbus Retail</span><span class="val">$18k</span></div><div class="meta">3 contacts · CFO, CTO</div></button>
+            </div>
+            <div class="col"><h3>Demo <span class="n">1</span></h3>
+              <button class="deal" data-deal="Cobalt Bank"><div class="row"><span class="co">Cobalt Bank</span><span class="val">$60k</span></div><div class="meta">demo v2 live</div><span class="tag hot">viewed 4×</span></button>
+            </div>
+            <div class="col"><h3>POC <span class="n">1</span></h3>
+              <button class="deal" data-deal="Vertex Energy"><div class="row"><span class="co">Vertex Energy</span><span class="val">$32k</span></div><div class="meta">live preview</div><span class="tag live">healthy</span></button>
+            </div>
+            <div class="col"><h3>Proposal <span class="n">1</span></h3>
+              <button class="deal" data-deal="Orbit Foods"><div class="row"><span class="co">Orbit Foods</span><span class="val">$10k</span></div><div class="meta">sent 2d ago</div></button>
+            </div>
+            <div class="col"><h3>Closed <span class="n">1</span></h3>
+              <button class="deal" data-deal="Atlas Mfg"><div class="row"><span class="co">Atlas Mfg</span><span class="val">$28k</span></div><div class="meta">won · ARR</div><span class="tag live">won</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Agent activity">
+        <h2>Agent Activity <button class="btn ghost sm" id="auditBtn">Audit log</button></h2>
+        <div class="agent" data-agent="Research">
+          <span class="dot run" aria-hidden="true"></span>
+          <div class="body"><div class="name">Research Agent</div><div class="st">Acme Logistics brief · running</div></div>
+          <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel research run"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Retry research run" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
+        </div>
+        <div class="agent" data-agent="Enrichment">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="body"><div class="name">Enrichment</div><div class="st">Nimbus Retail · 5 contacts added</div></div>
+          <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel enrichment" disabled><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Re-run enrichment"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
+        </div>
+        <div class="agent" data-agent="Follow-up">
+          <span class="dot run" aria-hidden="true"></span>
+          <div class="body"><div class="name">Follow-up Agent</div><div class="st">Drafting Cobalt Bank reply…</div></div>
+          <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel follow-up draft"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Retry follow-up draft" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
+        </div>
+        <div class="agent" data-agent="Demo Builder">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="body"><div class="name">Demo Builder</div><div class="st">Vertex POC deployed · healthy</div></div>
+          <div class="ctl"><button class="mini" data-act="cancel" aria-label="Cancel deployment" disabled><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><button class="mini" data-act="retry" aria-label="Redeploy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
+        </div>
+        <div class="brief" id="briefBox">
+          <div class="row"><strong>Sourced brief</strong><button class="btn ghost sm" id="briefBtn">Generate</button></div>
+          <div class="brief-body" id="briefBody">No brief yet. Add evidence, then generate a sourced draft for human review.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- lower grid -->
+    <div class="grid3">
+      <section class="card" aria-label="Top demos">
+        <h2>Top Demos by Engagement</h2>
+        <button class="demo" data-demo="Cobalt Bank" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Cobalt Bank · v2</div>
+          <div class="url" data-demo-url="/d/cobalt-v2">/d/cobalt-v2</div>
+          <div class="bar"><div style="width:78%"></div></div>
+          <div class="meta">4 views · 12m40s avg · 3 clicks</div>
+        </button>
+        <button class="demo" data-demo="Vertex Energy" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Vertex Energy · POC</div>
+          <div class="url" data-demo-url="/p/vertex">/p/vertex</div>
+          <div class="bar"><div style="width:54%"></div></div>
+          <div class="meta">2 views · 6m10s</div>
+        </button>
+      </section>
+      <section class="card" aria-label="Next actions">
+        <h2>Next Actions</h2>
+        <div class="list">
+          <div><span>•</span><span>Call Cobalt Bank CTO — today 14:00</span></div>
+          <div><span>•</span><span>Review Acme brief — agent done</span></div>
+          <div><span>•</span><span>Send Orbit proposal follow-up</span></div>
+          <div><span>•</span><span>Deploy Nimbus demo v1</span></div>
+        </div>
+      </section>
+      <section class="card" aria-label="Cost and latency">
+        <h2>Cost &amp; Latency (p95)</h2>
+        <div class="list">
+          <div><span class="muted">Research</span><span style="margin-left:auto">18s · $0.04</span></div>
+          <div><span class="muted">Enrichment</span><span style="margin-left:auto">9s · $0.02</span></div>
+          <div><span class="muted">Demo gen</span><span style="margin-left:auto">42s · $0.18</span></div>
+          <div><span class="muted">Follow-up</span><span style="margin-left:auto">6s · $0.01</span></div>
+          <div class="ok" style="margin-top:6px">Cycle total $0.25 &lt; $0.50 ✓</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="view" id="view-accounts" data-view="accounts" hidden>
+    <section class="card">
+      <h2>Accounts <span class="sub">6 records · dedupe on domain</span></h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Account</th><th>Domain</th><th>ICP fit</th><th>Stage</th></tr></thead>
+          <tbody id="accountRows">
+            <tr><td>Acme Logistics</td><td>acme.example</td><td>82</td><td><span class="tag view">researching</span></td></tr>
+            <tr><td>BluePeak Health</td><td>bluepeak.example</td><td>74</td><td>Research</td></tr>
+            <tr><td>Nimbus Retail</td><td>nimbus.example</td><td>88</td><td>Enriched</td></tr>
+            <tr><td>Cobalt Bank</td><td>cobalt.example</td><td>91</td><td>Demo</td></tr>
+            <tr><td>Vertex Energy</td><td>vertex.example</td><td>79</td><td>POC</td></tr>
+            <tr><td>Orbit Foods</td><td>orbit.example</td><td>68</td><td>Proposal</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Duplicate domains are merged on create. Opt-out suppression is checked before any contact is stored.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-demos" data-view="demos" hidden>
+    <section class="card">
+      <h2>Demo &amp; POC studio <span class="sub">result-first, not feature tours</span></h2>
+      <div class="grid3">
+        <button class="demo" data-demo="Cobalt Bank" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Cobalt Bank · v2</div>
+          <div class="url" data-demo-url="/d/cobalt-v2">/d/cobalt-v2</div>
+          <div class="bar"><div style="width:78%"></div></div>
+          <div class="meta">4 views · 12m40s avg · 3 clicks</div>
+        </button>
+        <button class="demo" data-demo="Vertex Energy" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Vertex Energy · POC</div>
+          <div class="url" data-demo-url="/p/vertex">/p/vertex</div>
+          <div class="bar"><div style="width:54%"></div></div>
+          <div class="meta">2 views · 6m10s</div>
+        </button>
+        <button class="demo" data-demo="Nimbus Retail" style="width:100%;text-align:left;color:inherit">
+          <div class="co">Nimbus Retail · v1</div>
+          <div class="url" data-demo-url="/d/nimbus-v1">/d/nimbus-v1</div>
+          <div class="bar"><div style="width:31%"></div></div>
+          <div class="meta">Ready to deploy · approval required</div>
+        </button>
+      </div>
+      <div class="note">POCs stay blocked until 3–5 written success criteria, a decision maker, and a decision date exist.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-followup" data-view="followup" hidden>
+    <section class="card">
+      <h2>Outreach queue <span class="sub">draft → approved → sent</span></h2>
+      <div class="queue">
+        <div class="queue-row"><span class="tag view">draft</span><span>Cobalt Bank — reply to CTO</span><span class="muted">risk: claims need source</span></div>
+        <div class="queue-row"><span class="tag hot">approved</span><span>Nimbus Retail — demo recap</span><span class="muted">human approved</span></div>
+        <div class="queue-row"><span class="tag live">sent</span><span>Orbit Foods — proposal follow-up</span><span class="muted">2d ago</span></div>
+      </div>
+      <div class="note">No autonomous sends. A human approves every draft; suppressed contacts are blocked on every path.</div>
+    </section>
+  </div>
+
+  <div class="view" id="view-metrics" data-view="metrics" hidden>
+    <section class="card">
+      <h2>Outcome metrics <span class="sub">value / denominator</span></h2>
+      <div class="kpi">
+        <div class="card"><h3>Technical win rate</h3><div class="v">64%</div><div class="d">7 of 11 qualified deals</div></div>
+        <div class="card"><h3>POC success</h3><div class="v">58%</div><div class="d">7 of 12 POCs, including abandoned</div></div>
+        <div class="card"><h3>Demo conversion</h3><div class="v">41%</div><div class="d">14 of 34 demos advanced in 14d</div></div>
+        <div class="card"><h3>Agent approval rate</h3><div class="v">83%</div><div class="d">10 of 12 drafts approved by humans</div></div>
+      </div>
+      <div class="note">Activity counts are not outcomes. Every percentage shows its denominator so a small sample cannot look like proof.</div>
+    </section>
+  </div>
+</main>
+
+<!-- mobile tab bar -->
+<nav class="tabbar" aria-label="Primary mobile">
+  <a href="#dashboard" data-tab="pipeline" aria-current="page"><span class="ico" aria-hidden="true">▦</span>Pipeline</a>
+  <a href="#view-accounts" data-tab="accounts"><span class="ico" aria-hidden="true">◎</span>Accounts</a>
+  <a href="#view-demos" data-tab="demos"><span class="ico" aria-hidden="true">▶</span>Demos</a>
+  <a href="#view-followup" data-tab="followup"><span class="ico" aria-hidden="true">✉</span>Follow-up</a>
+  <a href="#view-metrics" data-tab="metrics"><span class="ico" aria-hidden="true">▤</span>Metrics</a>
+</nav>
+
+<!-- scrim -->
+<div class="scrim" id="scrim"></div>
+
+<!-- notifications panel -->
+<aside class="panel" id="notifPanel" role="dialog" aria-modal="true" aria-labelledby="notifTitle" aria-hidden="true">
+  <header><h2 id="notifTitle">Notifications</h2><button class="mini" data-close aria-label="Close notifications">✕</button></header>
+  <div class="body">
+    <div class="notif"><span class="ico hot" aria-hidden="true">🔥</span><div><div class="t">Cobalt Bank viewed demo 4×</div><div class="s">Hot signal · 12 min ago · act now</div></div></div>
+    <div class="notif"><span class="ico ok" aria-hidden="true">✓</span><div><div class="t">Vertex POC deployed</div><div class="s">Live preview healthy · 1h ago</div></div></div>
+    <div class="notif"><span class="ico info" aria-hidden="true">✦</span><div><div class="t">Acme brief ready</div><div class="s">Research agent completed · 2h ago</div></div></div>
+    <div class="notif"><span class="ico info" aria-hidden="true">↻</span><div><div class="t">Follow-up queued</div><div class="s">Nimbus Retail · scheduled 09:00</div></div></div>
+  </div>
+</aside>
+
+<!-- audit log panel -->
+<aside class="panel" id="auditPanel" role="dialog" aria-modal="true" aria-labelledby="auditTitle" aria-hidden="true">
+  <header><h2 id="auditTitle">Agent audit log</h2><button class="mini" data-close aria-label="Close audit log">✕</button></header>
+  <div class="body" id="auditBody">
+    <div class="log"><div class="t">10:42</div><div class="a">Research Agent · Acme Logistics</div><div class="d">Fetched domain, stack, 3 news items. Fit score 82. $0.04 · 12s</div></div>
+    <div class="log"><div class="t">10:40</div><div class="a">Enrichment · Nimbus Retail</div><div class="d">Matched CFO, CTO, VP Ops. Verified emails. $0.02 · 9s</div></div>
+    <div class="log"><div class="t">10:31</div><div class="a">Demo Builder · Vertex Energy</div><div class="d">Injected branding, deployed preview, smoke test passed. $0.18 · 42s</div></div>
+    <div class="log"><div class="t">10:12</div><div class="a">Follow-up Agent · Cobalt Bank</div><div class="d">Drafted reply from call notes. Awaiting human approval. $0.01 · 6s</div></div>
+  </div>
+</aside>
+
+<!-- help and documentation panel -->
+<aside class="panel" id="helpPanel" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+  <header><h2 id="helpTitle">Help &amp; documentation</h2><button class="mini" data-close aria-label="Close help">✕</button></header>
+  <div class="body">
+    <input id="helpSearch" type="search" placeholder="Search guides, metrics, agents…" aria-label="Search help articles" style="width:100%;margin-bottom:12px" />
+    <div id="helpList"></div>
+  </div>
+</aside>
+
+<!-- demo viewer modal -->
+<div class="modal" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+  <div class="box">
+    <header><h2 id="demoTitle">Demo preview</h2><button class="mini" data-close aria-label="Close demo preview">✕</button></header>
+    <div class="body">
+      <div class="preview-frame">
+        <div class="prospect" id="demoProspect">Prospect</div>
+        <h3 id="demoHeadline">A demo built for your stack</h3>
+        <div class="fake-line"></div><div class="fake-line"></div><div class="fake-line s"></div>
+      </div>
+      <div class="kv">
+        <span class="k">URL</span><span class="v" id="demoUrl" data-demo-url="/d/demo" style="font-family:ui-monospace,monospace;color:var(--accent)">/d/demo</span>
+        <span class="k">Branding</span><span class="v">Prospect logo + palette injected</span>
+        <span class="k">Access</span><span class="v">Password-protected · expires in 14 days</span>
+        <span class="k">Engagement</span><span class="v">4 views · 12m40s avg · 3 CTA clicks</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn" id="copyLink">Copy link</button>
+        <button class="btn ghost" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script>window.ZOF_CC_CONFIG = { appHost: 'sell.gabochie.com' };</script><script>window.ZOF_HELP_ARTICLES = [
+  {
+    "id": "welcome",
+    "title": "Start here: what this tool is",
+    "tags": "overview mvp command center",
+    "body": "A single-operator surface for one Sales Engineer. It tracks pipeline, demos, evidence, and agent runs. Sample data is visible with ?demo=1; the served version otherwise requires the reviewer password zof-demo."
+  },
+  {
+    "id": "metrics",
+    "title": "Why metrics show denominators",
+    "tags": "metrics technical win rate poc conversion",
+    "body": "A percentage without its denominator is not trustworthy. Every outcome metric here stores value and denominator so you can see how many deals or runs it covers. Activity counts are not treated as outcomes."
+  },
+  {
+    "id": "evidence",
+    "title": "Evidence and sourced claims",
+    "tags": "evidence source url claim artifact",
+    "body": "Every customer-facing claim must link to one URL and an optional artifact. The brief generator only uses evidence rows you added; it will not invent a source. Unsourced claims are rejected."
+  },
+  {
+    "id": "agents",
+    "title": "How agents work here",
+    "tags": "agent research task dry run idempotency",
+    "body": "Agents are operators with their own identity in the audit log. Research tasks are dry-run by default and use idempotency keys so a retry cannot create duplicates. Agents cannot send messages or change guardrails."
+  },
+  {
+    "id": "approval",
+    "title": "Human approval and kill switch",
+    "tags": "approval human in the loop cancel kill switch",
+    "body": "A generated brief goes to review, never straight to a prospect. Only a human session can approve it. Any running agent can be cancelled; suppression and approval rules cannot be changed by an agent."
+  },
+  {
+    "id": "suppression",
+    "title": "Opt-out suppression",
+    "tags": "suppression opt out privacy gdpr",
+    "body": "A suppression record is permanent. It is checked before any contact is created, enriched, exported, or queued for outreach. An objection is recorded, not deleted, so future imports cannot reintroduce the person."
+  },
+  {
+    "id": "demo-links",
+    "title": "Demo and POC links",
+    "tags": "demo poc link preview",
+    "body": "Links are built from the current host. In production the app moves to app.sell.gabochie.com while marketing stays at sell.gabochie.com, with no code change needed."
+  },
+  {
+    "id": "offline",
+    "title": "Offline mode and install",
+    "tags": "offline pwa install service worker",
+    "body": "The shell caches locally and shows an offline fallback. Agent runs are queued conceptually while offline; no generation happens until a connection and approval path are available."
+  },
+  {
+    "id": "api",
+    "title": "API and automation",
+    "tags": "api mcp developer automation",
+    "body": "The scoped API runs on port 8787 with npm run api. It exposes health, sessions, accounts, evidence, briefs, agent tasks, suppressions, audit, metrics, and help. Every UI action is intended to have API parity."
+  }
+]
+;</script>
+<script>(function () {
+  'use strict';
+
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var APP_HOST = (window.ZOF_CC_CONFIG && window.ZOF_CC_CONFIG.appHost) || location.host;
+  var API_BASE = (window.ZOF_CC_CONFIG && window.ZOF_CC_CONFIG.apiBase) || '';
+  var apiToken = null;
+  var helpArticles = [];
+  function demoUrl(path) { return APP_HOST + path; }
+
+  async function apiFetch(path, options) {
+    if (!API_BASE) throw new Error('no-api');
+    if (!apiToken) {
+      var login = await fetch(API_BASE + '/sessions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: 'zof-demo' })
+      });
+      var session = await login.json();
+      apiToken = session.token;
+      if (!apiToken) throw new Error('login-failed');
+    }
+    var headers = Object.assign({ 'content-type': 'application/json' }, (options && options.headers) || {});
+    headers.authorization = 'Bearer ' + apiToken;
+    var response = await fetch(API_BASE + path, Object.assign({}, options, { headers: headers }));
+    if (!response.ok) throw new Error('api-error-' + response.status);
+    return response.json();
+  }
+
+  var viewMeta = {
+    pipeline: ['Pipeline', 'Win deals with working software · Accra'],
+    accounts: ['Accounts', 'Sourced records with dedupe and suppression'],
+    demos: ['Demo & POC studio', 'Result-first previews with approval gates'],
+    followup: ['Follow-up', 'Draft → approved → sent, never autonomous'],
+    metrics: ['Metrics', 'Outcomes with visible denominators']
+  };
+  function setView(name, updateHash) {
+    if (!viewMeta[name]) name = 'pipeline';
+    $('.view').forEach(function (view) {
+      view.hidden = view.getAttribute('data-view') !== name;
+    });
+    $('[data-tab]').forEach(function (link) {
+      if (link.getAttribute('data-tab') === name) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    var title = $('#viewTitle');
+    var subtitle = $('#viewSubtitle');
+    if (title) title.textContent = viewMeta[name][0];
+    if (subtitle) subtitle.textContent = viewMeta[name][1];
+    var empty = $('#emptyState');
+    var dashboard = $('#dashboard');
+    if (name !== 'pipeline' && empty) empty.hidden = true;
+    if (name !== 'pipeline' && dashboard) dashboard.hidden = false;
+    if (updateHash && history.replaceState) {
+      history.replaceState(null, '', name === 'pipeline' ? '#dashboard' : '#view-' + name);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  $('[data-tab]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      setView(this.getAttribute('data-tab'), true);
+    });
+  });
+  var initialHash = String(location.hash || '').replace('#', '');
+  if (initialHash.indexOf('view-') === 0) setView(initialHash.slice(5), false);
+  else if (initialHash === 'dashboard') setView('pipeline', false);
+
+  /* ---------- toasts ---------- */
+  var toasts = $('#toasts');
+  function toast(msg, kind) {
+    var el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    el.setAttribute('role', 'status');
+    el.textContent = msg;
+    toasts.appendChild(el);
+    setTimeout(function () {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      el.style.transition = 'opacity .2s, transform .2s';
+      setTimeout(function () { el.remove(); }, 220);
+    }, 3200);
+  }
+
+  /* ---------- reviewer demo login gate ---------- */
+  var gate = $('#gate');
+  var params = new URLSearchParams(location.search);
+  if (!gate) {
+    params = new URLSearchParams('demo=1');
+  } else {
+    if (params.has('demo')) 
+    gate.classList.add('hide');
+    var gateForm = $('#gateForm');
+    if (gateForm) {
+      gateForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = $('#email').value.trim();
+        var pass = $('#pass').value;
+        if (email && pass === 'zof-demo') {
+          
+          gate.classList.add('hide');
+          toast('Welcome, reviewer. Demo workspace loaded.', 'ok');
+        } else {
+          $('#gateErr').classList.add('show');
+          $('#pass').focus();
+        }
+      });
+    }
+  }
+
+  /* ---------- connectivity ---------- */
+  var offlineBanner = $('#offlineBanner');
+  var onlineBanner = $('#onlineBanner');
+  function netState() {
+    if (!navigator.onLine) {
+      offlineBanner.classList.add('show');
+      onlineBanner.classList.remove('show');
+    }
+  }
+  window.addEventListener('offline', function () {
+    offlineBanner.classList.add('show');
+    onlineBanner.classList.remove('show');
+    toast('Offline — agent runs queued.', 'err');
+  });
+  window.addEventListener('online', function () {
+    offlineBanner.classList.remove('show');
+    onlineBanner.classList.add('show');
+    setTimeout(function () { onlineBanner.classList.remove('show'); }, 3500);
+    toast('Back online — queued runs resumed.', 'ok');
+  });
+  netState();
+
+  /* ---------- service worker + install ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+  var installBtn = $('#installBtn');
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener('click', function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () {
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+  });
+  window.addEventListener('appinstalled', function () {
+    installBtn.hidden = true;
+    toast('App installed.', 'ok');
+  });
+
+  /* ---------- panels (notifications + audit) ---------- */
+  var scrim = $('#scrim');
+  var openPanel = null;
+  function closePanels() {
+    $('.panel').forEach(function (p) {
+      p.classList.remove('show');
+      p.setAttribute('aria-hidden', 'true');
+    });
+    scrim.classList.remove('show');
+    $('#notifBtn').setAttribute('aria-expanded', 'false');
+    openPanel = null;
+  }
+  function openPanelEl(panel, trigger) {
+    closePanels();
+    panel.classList.add('show');
+    panel.setAttribute('aria-hidden', 'false');
+    scrim.classList.add('show');
+    openPanel = panel;
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+    var focusable = panel.querySelector('button, [href], input');
+    if (focusable) focusable.focus();
+  }
+  $('#notifBtn').addEventListener('click', function () {
+    if (openPanel === $('#notifPanel')) { closePanels(); return; }
+    openPanelEl($('#notifPanel'), this);
+    $('#notifBadge').textContent = '0';
+    this.setAttribute('aria-label', 'Notifications, 0 unread');
+  });
+  $('#auditBtn').addEventListener('click', function () { openPanelEl($('#auditPanel')); });
+  scrim.addEventListener('click', closePanels);
+  $('[data-close]').forEach(function (b) { b.addEventListener('click', closePanels); });
+
+  function renderHelp(query) {
+    var list = $('#helpList');
+    if (!list) return;
+    list.textContent = '';
+    var q = String(query || '').toLowerCase().trim();
+    var shown = helpArticles.filter(function (article) {
+      return !q || (article.title + ' ' + article.tags + ' ' + article.body).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!shown.length) {
+      var empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.textContent = 'No article matches that search.';
+      list.appendChild(empty);
+      return;
+    }
+    shown.forEach(function (article) {
+      var item = document.createElement('section');
+      item.className = 'help-item';
+      var tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = article.tags.split(' ')[0];
+      var title = document.createElement('h3');
+      title.textContent = article.title;
+      var body = document.createElement('p');
+      body.textContent = article.body;
+      item.appendChild(tag);
+      item.appendChild(title);
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+  }
+  function loadHelp() {
+    if (window.ZOF_HELP_ARTICLES && window.ZOF_HELP_ARTICLES.length) {
+      helpArticles = window.ZOF_HELP_ARTICLES;
+      renderHelp('');
+      return;
+    }
+    fetch('./help.json')
+      .then(function (r) { return r.json(); })
+      .then(function (items) { helpArticles = items; renderHelp(''); })
+      .catch(function () { renderHelp(''); });
+  }
+  loadHelp();
+  $('#helpBtn').addEventListener('click', function () {
+    if (openPanel === $('#helpPanel')) closePanels();
+    else openPanelEl($('#helpPanel'), this);
+  });
+  $('#helpSearch').addEventListener('input', function () { renderHelp(this.value); });
+
+  /* ---------- demo modal ---------- */
+  var demoModal = $('#demoModal');
+  var lastFocus = null;
+  function openDemo(name) {
+    lastFocus = document.activeElement;
+    $('#demoProspect').textContent = name || 'Prospect';
+    $('#demoHeadline').textContent = 'Built for ' + (name || 'your team') + ' — live in minutes';
+    var slug = (name || 'demo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    $('#demoUrl').textContent = demoUrl('/d/' + slug);
+    demoModal.classList.add('show');
+    var f = demoModal.querySelector('button');
+    if (f) f.focus();
+  }
+  function closeDemo() {
+    demoModal.classList.remove('show');
+    if (lastFocus) lastFocus.focus();
+  }
+  $('.deal[data-deal]').forEach(function (b) {
+    b.addEventListener('click', function () { openDemo(b.getAttribute('data-deal')); });
+  });
+  $('.demo[data-demo]').forEach(function (b) {
+    b.addEventListener('click', function () { openDemo(b.getAttribute('data-demo')); });
+  });
+  $('#demoModal [data-close]').forEach(function (b) { b.addEventListener('click', closeDemo); });
+  demoModal.addEventListener('click', function (e) { if (e.target === demoModal) closeDemo(); });
+  $('#copyLink').addEventListener('click', function () {
+    var url = 'https://' + $('#demoUrl').textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+    toast('Link copied: ' + url, 'ok');
+  });
+
+  /* ---------- keyboard: esc + focus trap-ish ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (demoModal.classList.contains('show')) closeDemo();
+      else if (openPanel) closePanels();
+    }
+    if (e.key === '/' && document.activeElement !== $('#search')) {
+      e.preventDefault();
+      $('#search').focus();
+    }
+    if (e.key === '?' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      openPanelEl($('#helpPanel'), $('#helpBtn'));
+    }
+  });
+
+  /* ---------- agent controls ---------- */
+  $('.agent').forEach(function (agent) {
+    var dot = agent.querySelector('.dot');
+    var st = agent.querySelector('.st');
+    var cancel = agent.querySelector('[data-act="cancel"]');
+    var retry = agent.querySelector('[data-act="retry"]');
+    var name = agent.getAttribute('data-agent');
+    var original = st.textContent;
+    function running() { return dot.classList.contains('run'); }
+    cancel.addEventListener('click', function () {
+      if (!running()) return;
+      dot.classList.remove('run');
+      st.textContent = name + ' · cancelled by you';
+      cancel.disabled = true;
+      retry.disabled = false;
+      toast(name + ' run cancelled.', 'err');
+      appendAudit(name, 'Cancelled by user');
+    });
+    retry.addEventListener('click', function () {
+      if (running()) return;
+      dot.classList.add('run');
+      dot.classList.remove('err');
+      st.textContent = name + ' · re-running…';
+      retry.disabled = true;
+      cancel.disabled = false;
+      toast(name + ' re-running.', 'ok');
+      appendAudit(name, 'Re-run triggered by user');
+      setTimeout(function () {
+        dot.classList.remove('run');
+        st.textContent = original;
+        cancel.disabled = true;
+        retry.disabled = false;
+        toast(name + ' completed.', 'ok');
+        appendAudit(name, 'Completed successfully');
+      }, 2200);
+    });
+  });
+
+  function appendAudit(name, detail) {
+    var body = $('#auditBody');
+    var log = document.createElement('div');
+    log.className = 'log';
+    var now = new Date();
+    var t = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+    log.innerHTML = '<div class="t"></div><div class="a"></div><div class="d"></div>';
+    log.querySelector('.t').textContent = t;
+    log.querySelector('.a').textContent = name + ' · manual';
+    log.querySelector('.d').textContent = detail;
+    body.insertBefore(log, body.firstChild);
+  }
+
+  function localSourcedBrief() {
+    var claims = [
+      {
+        claim: 'Acme Logistics operates a regional freight network.',
+        source_url: 'https://example.com/acme/overview',
+        artifact_ref: 'sample-acme-overview'
+      },
+      {
+        claim: 'Acme Logistics is evaluating route optimisation tooling.',
+        source_url: 'https://example.com/acme/stack',
+        artifact_ref: 'sample-acme-stack'
+      },
+      {
+        claim: 'Acme Logistics named a CFO sponsor for the pilot.',
+        source_url: 'https://example.com/acme/sponsor',
+        artifact_ref: 'sample-acme-sponsor'
+      }
+    ];
+    return {
+      brief: {
+        summary: 'Sourced brief for Acme Logistics: ' + claims.length + ' sample claims. Human approval required before use.',
+        claims: claims,
+        provider: 'local-fixture',
+        prompt_version: 'sourced-research-brief-v1',
+        cost: 0
+      },
+      task: { status: 'awaiting_approval' }
+    };
+  }
+
+  function renderBrief(data, mode) {
+    var body = $('#briefBody');
+    if (!body) return;
+    body.textContent = '';
+    var brief = data && data.brief ? data.brief : localSourcedBrief().brief;
+    var claims = typeof brief.claims === 'string' ? JSON.parse(brief.claims) : brief.claims;
+    var head = document.createElement('div');
+    head.className = 'ok';
+    head.textContent = mode + ' · status: ' + ((data && data.task && data.task.status) || 'draft') + ' · ' + (brief.provider || 'fixture');
+    body.appendChild(head);
+    var summary = document.createElement('div');
+    summary.textContent = brief.summary;
+    summary.style.marginTop = '6px';
+    body.appendChild(summary);
+    claims.forEach(function (claim) {
+      var row = document.createElement('div');
+      row.className = 'help-item';
+      var text = document.createElement('div');
+      text.textContent = claim.claim;
+      var link = document.createElement('a');
+      link.href = claim.source_url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'source ↗';
+      link.style.fontSize = '10.5px';
+      row.appendChild(text);
+      row.appendChild(link);
+      body.appendChild(row);
+    });
+    var note = document.createElement('div');
+    note.className = 'muted';
+    note.style.marginTop = '8px';
+    note.textContent = 'Draft only — no send path. A human must approve this before use.';
+    body.appendChild(note);
+  }
+
+  async function generateApiBrief() {
+    var account = await apiFetch('/accounts', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'Acme Logistics', domain: 'acme.example', icp_fit: 82 })
+    });
+    var local = localSourcedBrief().brief.claims;
+    for (var i = 0; i < local.length; i++) {
+      await apiFetch('/evidence', {
+        method: 'POST',
+        body: JSON.stringify({
+          account_id: account.item.id,
+          claim: local[i].claim,
+          source_url: local[i].source_url,
+          artifact_ref: local[i].artifact_ref
+        })
+      });
+    }
+    var task = await apiFetch('/agent-tasks', {
+      method: 'POST',
+      body: JSON.stringify({
+        idempotency_key: 'demo-acme-research-' + Date.now(),
+        kind: 'account_research',
+        account_id: account.item.id,
+        dry_run: true
+      })
+    });
+    var id = task.item.id;
+    await apiFetch('/agent-tasks/' + id + '/claim', {
+      method: 'POST',
+      body: JSON.stringify({ agent_id: 'research-agent' })
+    });
+    return apiFetch('/agent-tasks/' + id + '/complete', {
+      method: 'POST',
+      body: JSON.stringify({ agent_id: 'research-agent', requires_approval: true })
+    });
+  }
+
+  var briefBtn = $('#briefBtn');
+  if (briefBtn) {
+    briefBtn.addEventListener('click', async function () {
+      var button = this;
+      button.disabled = true;
+      button.textContent = 'Working…';
+      try {
+        renderBrief(await generateApiBrief(), 'API · sourced fixture');
+        toast('Sourced brief drafted. Human approval required.', 'ok');
+      } catch {
+        renderBrief(localSourcedBrief(), 'Local demo · no model call');
+        toast('API unavailable — showing local sourced demo.', 'ok');
+      }
+      button.disabled = false;
+      button.textContent = 'Generate';
+    });
+  }
+
+  /* ---------- onboarding empty state ---------- */
+  var dashboard = $('#dashboard');
+  var emptyState = $('#emptyState');
+  $('#emptyToggle').addEventListener('click', function () {
+    var showingEmpty = emptyState.classList.toggle('show');
+    dashboard.style.display = showingEmpty ? 'none' : '';
+  });
+  $('#seedBtn').addEventListener('click', function () {
+    emptyState.classList.remove('show');
+    dashboard.style.display = '';
+    toast('Demo pipeline seeded — 6 accounts, 2 agents running.', 'ok');
+  });
+  $('#addAcctBtn').addEventListener('click', function () {
+    toast('Account creation flow would open here.', 'ok');
+  });
+  $('#newDemoBtn').addEventListener('click', function () { openDemo('New Prospect'); });
+
+  /* ---------- search filter ---------- */
+  $('#search').addEventListener('input', function () {
+    var q = this.value.toLowerCase().trim();
+    $('.deal').forEach(function (d) {
+      var hit = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
+      d.style.display = hit ? '' : 'none';
+    });
+  });
+
+  /* ---------- avatar ---------- */
+  $('#avatarBtn').addEventListener('click', function () {
+    toast('Signed in as reviewer@zof.com · SE, Accra', 'ok');
+  });
+
+  /* ---------- host-aware demo links ---------- */
+  $('[data-demo-url]').forEach(function (el) {
+    el.textContent = demoUrl(el.getAttribute('data-demo-url'));
+  });
+})();
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ const required = [
   'web/js/app.js',
   'web/help.json',
   'open-me.html',
+  'review.html',
   'web/icons/icon.svg',
   'web/icons/icon-maskable.svg',
   'scripts/serve.mjs',
@@ -50,6 +51,8 @@ test('standalone file is self-contained', async () => {
   assert.ok(html.includes('gate.classList.add'));
   assert.ok(html.includes('id="helpPanel"'));
   assert.ok(html.includes('id="briefBtn"'));
+  assert.ok(!html.includes('id="gate"'));
+  assert.ok(!html.includes('sessionStorage'));
 });
 
 test('bottom bar maps to functional responsive views', async () => {
